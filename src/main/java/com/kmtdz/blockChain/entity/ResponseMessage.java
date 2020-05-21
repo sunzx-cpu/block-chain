@@ -6,6 +6,9 @@ import java.io.Serializable;
 
 @Data
 public class ResponseMessage implements Serializable {
+    public static final boolean STATUS_OK = true;
+    public static final boolean STATUS_ERROR = true;
+
     private boolean status;     // 状态
     private Object data;   // 返回值
     private Exception e;   // 异常类捕获
