@@ -15,7 +15,7 @@
     <dubbo:protocol name="dubbo" port="-1" />
 
     <!--设置超时时间-->
-    <dubbo:provider timeout="30000" />
+    <dubbo:provider timeout="300000" />
 
     <!-- 声明需要暴露的服务接口 -->
     <dubbo:service interface="com.kmtdz.blockChain.service.BlockChainService" ref="blockChainService" version="2.0.0"/>

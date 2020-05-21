@@ -6,9 +6,6 @@ import java.io.Serializable;
 
 @Data
 public class ResponseMessage implements Serializable {
-    private final static boolean STATUS_OK = true;
-    private final static boolean STATUS_ERROR = false;
-
     private boolean status;     // 状态
     private Object data;   // 返回值
     private Exception e;   // 异常类捕获
@@ -32,8 +29,8 @@ public class ResponseMessage implements Serializable {
      * @param data 返回结果
      * @param msg  返回信息
      */
-    public static ResponseMessage newOkInstance(Object data, String msg) {
-        return new ResponseMessage(STATUS_OK, data, null, msg);
+    public static ResponseMessage newOkInstance(boolean status, Object data, String msg) {
+        return new ResponseMessage(status, data, null, msg);
     }
 
     /**
@@ -41,8 +38,8 @@ public class ResponseMessage implements Serializable {
      *
      * @param data 返回结果
      */
-    public ResponseMessage newOkInstance(Object data) {
-        return new ResponseMessage(STATUS_OK, data, null, null);
+    public ResponseMessage newOkInstance(boolean status, Object data) {
+        return new ResponseMessage(status, data, null, null);
     }
 
     /**
@@ -50,8 +47,8 @@ public class ResponseMessage implements Serializable {
      *
      * @param msg 返回信息
      */
-    public static ResponseMessage newOkInstance(String msg) {
-        return new ResponseMessage(STATUS_OK, null, null, msg);
+    public static ResponseMessage newOkInstance(boolean status, String msg) {
+        return new ResponseMessage(status, null, null, msg);
     }
 
     /**
@@ -59,8 +56,8 @@ public class ResponseMessage implements Serializable {
      *
      * @param msg 返回信息
      */
-    public static ResponseMessage newErrorInstance(String msg) {
-        return new ResponseMessage(STATUS_ERROR, null, null, msg);
+    public static ResponseMessage newErrorInstance(boolean status, String msg) {
+        return new ResponseMessage(status, null, null, msg);
     }
 
     /**
@@ -69,7 +66,7 @@ public class ResponseMessage implements Serializable {
      * @param e   异常对象
      * @param msg 返回信息
      */
-    public static ResponseMessage newErrorInstance(String msg, Exception e) {
-        return new ResponseMessage(STATUS_ERROR, null, e, msg);
+    public static ResponseMessage newErrorInstance(boolean status, String msg, Exception e) {
+        return new ResponseMessage(status, null, e, msg);
     }
 }
