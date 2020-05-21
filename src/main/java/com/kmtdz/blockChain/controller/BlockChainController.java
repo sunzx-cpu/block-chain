@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.math.BigDecimal;
 import java.math.BigInteger;
 
 @RestController
@@ -35,10 +36,32 @@ public class BlockChainController {
      * @return
      * @Auther sunzx
      */
-    /*@PostMapping("/getBalanceOfETH")
+    @PostMapping("/getBalanceOfETH")
     public String getBalanceOfETH(String userId) {
         return blockChainService.getBalanceOfETH(userId);
-    }*/
+    }
+
+    /**
+     * 查询系统账户余额
+     *
+     * @param accountRemark
+     * @return
+     */
+    @PostMapping("/getSystemUserBalanceOfBitCoin")
+    public ResponseMessage getSystemUserBalanceOfBitCoin(String accountRemark) {
+        return blockChainService.getSystemUserBalanceOfBitCoin(accountRemark);
+    }
+
+    /**
+     * 查询系统账户以特币余额
+     *
+     * @param accountRemark
+     * @return
+     */
+    @PostMapping("/getSystemUserBalanceOfETH")
+    public ResponseMessage getSystemUserBalanceOfETH(String accountRemark) {
+        return blockChainService.getSystemUserBalanceOfETH(accountRemark);
+    }
 
     /**
      * 创建钱包
@@ -55,34 +78,34 @@ public class BlockChainController {
 
     /**
      * ETH转账（区块链以太币，用来支付手续费和运算服务费的媒介）
-     *
-     * @param amount
-     * @param fromUserId
-     * @param toUserId
+     * @param transactionAmount
+     * @param payer
+     * @param orderNumber
+     * @param remarks
+     * @param createTime
      * @return
      * @Auther sunzx
      */
-    /*@PostMapping("/transferETHWallet")
-    public String transferETHWallet(BigDecimal amount, String fromUserId, String toUserId) {
-        return blockChainService.transferETHWallet(amount, fromUserId, toUserId);
-    }*/
+    @PostMapping("/transferETHWallet")
+    public ResponseMessage transferETHWallet(long transactionAmount, String payer, String orderNumber, String remarks, String createTime) {
+        return blockChainService.transferTokenWallet(transactionAmount, payer, orderNumber, remarks, createTime);
+    }
 
     /**
      * ETH代币转账（允许在区块链进行交易的数字货币）
      *
      * @param transactionAmount 交易金额
      * @param payer             付款人
-     * @param payee             收款人
      * @param orderNumber       订单号
      * @param remarks           备注
      * @param createTime        交易时间
      * @return
      * @Auther sunzx
      */
-    /*@PostMapping("/transferTokenWallet")
-    public String transferTokenWallet(long transactionAmount, String payer, String payee, String orderNumber, String remarks, String createTime) {
-        return blockChainService.transferTokenWallet(transactionAmount, payer, payee, orderNumber, remarks, createTime);
-    }*/
+    @PostMapping("/transferTokenWallet")
+    public ResponseMessage transferTokenWallet(long transactionAmount, String payer, String orderNumber, String remarks, String createTime) {
+        return blockChainService.transferTokenWallet(transactionAmount, payer, orderNumber, remarks, createTime);
+    }
 
     /**
      * 授信额度

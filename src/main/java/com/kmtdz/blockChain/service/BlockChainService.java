@@ -2,6 +2,8 @@ package com.kmtdz.blockChain.service;
 
 import com.kmtdz.blockChain.entity.ResponseMessage;
 
+import java.math.BigDecimal;
+
 /**
  * 电子货币service接口
  */
@@ -23,7 +25,23 @@ public interface BlockChainService {
      * @return
      * @Auther sunzx
      */
-//    public String getBalanceOfETH(String userId);
+    public String getBalanceOfETH(String userId);
+
+    /**
+     * 查询系统账户余额
+     *
+     * @param accountRemark 账户标识
+     * @return
+     */
+    public ResponseMessage getSystemUserBalanceOfBitCoin(String accountRemark);
+
+    /**
+     * 查询系统账户以特币余额
+     *
+     * @param accountRemark 账户标识
+     * @return
+     */
+    public ResponseMessage getSystemUserBalanceOfETH(String accountRemark);
 
     /**
      * 创建用户钱包
@@ -53,7 +71,7 @@ public interface BlockChainService {
      * @return
      * @Auther sunzx
      */
-//    public String transferETHWallet(BigDecimal amount, String fromUserId, String toUserId);
+    public String transferETHWallet(BigDecimal amount, String fromUserId, String toUserId);
 
     /**
      * 余额支付（允许在区块链进行交易的数字货币）

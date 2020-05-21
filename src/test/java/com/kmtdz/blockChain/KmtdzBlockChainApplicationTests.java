@@ -20,11 +20,11 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
-@RunWith(SpringRunner.class)
-@SpringBootTest
+/*@RunWith(SpringRunner.class)
+@SpringBootTest*/
 public class KmtdzBlockChainApplicationTests {
 
-    @Autowired
+    /*@Autowired
     UserRepository userRepository;
     @Autowired
     ToolsUtil toolsUtil;
@@ -47,13 +47,13 @@ public class KmtdzBlockChainApplicationTests {
             System.out.println("publicKey：" + publicKey);
             System.out.println("address：" + address);
 
-            /*User user = new User();
+            *//*User user = new User();
             user.setPassword(password);
             user.setPublicKey(publicKey);
             user.setPrivateKey(privateKey);
             user.setAddress(address);
             user.setCreateTime(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));
-            userRepository.save(user);*/
+            userRepository.save(user);*//*
         } catch (IOException e) {
             e.printStackTrace();
         } catch (CipherException e) {
@@ -69,6 +69,6 @@ public class KmtdzBlockChainApplicationTests {
         System.out.println(map.get("salt"));
         String data = toolsUtil.base64Decode(map.get("result").toString(), map.get("salt").toString());
         System.out.println(data);
-    }
+    }*/
 
 }
