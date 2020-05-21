@@ -43,13 +43,13 @@ public class Erc20Controller {
 
     @PostMapping("/transferETHWallet")
     @ResponseBody
-    public String transferETHWallet(String fromAddress, BigDecimal amount, String toAddress, String privateKey) {
+    public String transferETHWallet(BigDecimal amount, String toAddress, String privateKey) {
         return erc20Service.transferETHWallet(amount, toAddress, privateKey);
     }
 
     @PostMapping("/transferTokenWallet")
     @ResponseBody
-    public String transferTokenWallet(String fromAddress, BigInteger amount, String toAddress, String privateKey) {
+    public String transferTokenWallet(BigInteger amount, String toAddress, String privateKey) {
         return erc20Service.transferTokenWallet(amount, toAddress, privateKey);
     }
 
