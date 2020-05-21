@@ -628,5 +628,6 @@ public class BlockChainServiceImpl implements BlockChainService {
             log.info("交易 {} 异常 {}", amount, e);
             return ResponseMessage.newErrorInstance("交易异常", e);
         }
+
     }
 }
