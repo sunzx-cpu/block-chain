@@ -53,7 +53,7 @@ public class BlockChainServiceImpl implements BlockChainService {
     private SystemUserRepository systemUserRepository;
 
     /**
-     * 查询账户ETH代币余额
+     * 查询用户账户余额
      *
      * @param userId 关联的用户id
      * @return
@@ -110,7 +110,7 @@ public class BlockChainServiceImpl implements BlockChainService {
     }
 
     /**
-     * 查询账户ETH余额
+     * 查询用户账户以特币余额
      *
      * @param userId 关联的用户id
      * @return
@@ -256,7 +256,7 @@ public class BlockChainServiceImpl implements BlockChainService {
     }
 
     /**
-     * ETH转账
+     * 以特币交易
      *
      * @param amount     金额
      * @param fromUserId 发起人用户id
@@ -324,17 +324,17 @@ public class BlockChainServiceImpl implements BlockChainService {
 
             //判断用户账户以特币是否充足
             BigInteger ETHAmount = web3j.ethGetBalance(fromUser.getAddress(), DefaultBlockParameterName.LATEST).send().getBalance();
-            if (ETHAmount.compareTo(new BigInteger("1")) == -1) {
+            if (ETHAmount.compareTo(new BigInteger("10")) == -1) {
                 //判断主账户以特币是否充足
                 BigInteger ETHMasterAmount =
                         web3j.ethGetBalance(maskerUser.getAddress(), DefaultBlockParameterName.LATEST).send().getBalance();
-                if (ETHMasterAmount.compareTo(new BigInteger("1")) == -1) {
+                if (ETHMasterAmount.compareTo(new BigInteger("10")) == -1) {
                     return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_ERROR, "主账户以特币不足");
                 }
                 //沒有以特币默认充值5个以特币
                 Credentials credentialsMasterAccount = Credentials.create(maskerUser.getPrivateKey());
                 TransactionReceipt transferETH = Transfer.sendFunds(web3j, credentialsMasterAccount, fromUser.getAddress(),
-                        BigDecimal.valueOf(5), Convert.Unit.ETHER).sendAsync().get();
+                        BigDecimal.valueOf(50), Convert.Unit.ETHER).sendAsync().get();
                 log.info("transferETH:{}", transferETH);
                 if (StringUtils.isEmpty(transferETH.getTransactionHash()) || transferETH.getLogs().size() == 0) {
                     log.info("主账户以太币交易失败");
@@ -488,11 +488,24 @@ public class BlockChainServiceImpl implements BlockChainService {
                 return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_ERROR, "加载合约失败");
             }
 
-            //判断主账户以特币是否充足
-            BigInteger ETHAmount = web3j.ethGetBalance(maskerUser.getAddress(), DefaultBlockParameterName.LATEST).send().getBalance();
-            if (ETHAmount.compareTo(new BigInteger("1")) == -1) {
-                log.info("主账户以特币不足");
-                return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_ERROR, "主账户以特币不足");
+            //判断支付账户以特币是否充足
+            BigInteger ETHAmount = web3j.ethGetBalance(fromUser.getAddress(), DefaultBlockParameterName.LATEST).send().getBalance();
+            if (ETHAmount.compareTo(new BigInteger("10")) == -1) {
+                //判断主账户以特币是否充足
+                BigInteger ETHMasterAmount =
+                        web3j.ethGetBalance(maskerUser.getAddress(), DefaultBlockParameterName.LATEST).send().getBalance();
+                if (ETHMasterAmount.compareTo(new BigInteger("10")) == -1) {
+                    return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_ERROR, "主账户以特币不足");
+                }
+                //沒有以特币默认充值5个以特币
+                Credentials credentialsMasterAccount = Credentials.create(maskerUser.getPrivateKey());
+                TransactionReceipt transferETH = Transfer.sendFunds(web3j, credentialsMasterAccount, fromUser.getAddress(),
+                        BigDecimal.valueOf(50), Convert.Unit.ETHER).sendAsync().get();
+                log.info("transferETH:{}", transferETH);
+                if (StringUtils.isEmpty(transferETH.getTransactionHash()) || transferETH.getLogs().size() == 0) {
+                    log.info("主账户以太币交易失败");
+                    return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_ERROR, "主账户以太币交易失败");
+                }
             }
 
             //判断主账户余额是否充足
@@ -554,17 +567,17 @@ public class BlockChainServiceImpl implements BlockChainService {
 
             //判断分销账户以特币是否充足
             BigInteger ETHAmount = web3j.ethGetBalance(distributionUser.getAddress(), DefaultBlockParameterName.LATEST).send().getBalance();
-            if (ETHAmount.compareTo(new BigInteger("1")) == -1) {
+            if (ETHAmount.compareTo(new BigInteger("10")) == -1) {
                 //判断主账户以特币是否充足
                 BigInteger ETHMasterAmount =
                         web3j.ethGetBalance(maskerUser.getAddress(), DefaultBlockParameterName.LATEST).send().getBalance();
-                if (ETHMasterAmount.compareTo(new BigInteger("1")) == -1) {
+                if (ETHMasterAmount.compareTo(new BigInteger("10")) == -1) {
                     return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_ERROR, "主账户以特币不足");
                 }
                 //沒有以特币默认充值5个以特币
                 Credentials credentialsMasterAccount = Credentials.create(maskerUser.getPrivateKey());
                 TransactionReceipt transferETH = Transfer.sendFunds(web3j, credentialsMasterAccount, distributionUser.getAddress(),
-                        BigDecimal.valueOf(5), Convert.Unit.ETHER).sendAsync().get();
+                        BigDecimal.valueOf(50), Convert.Unit.ETHER).sendAsync().get();
                 log.info("transferETH:{}", transferETH);
                 if (StringUtils.isEmpty(transferETH.getTransactionHash()) || transferETH.getLogs().size() == 0) {
                     log.info("主账户以太币交易失败");
@@ -633,17 +646,17 @@ public class BlockChainServiceImpl implements BlockChainService {
 
             //判断修理厂用户账户以特币是否充足
             BigInteger ETHAmount = web3j.ethGetBalance(fromUser.getAddress(), DefaultBlockParameterName.LATEST).send().getBalance();
-            if (ETHAmount.compareTo(new BigInteger("1")) == -1) {
+            if (ETHAmount.compareTo(new BigInteger("10")) == -1) {
                 //判断主账户以特币是否充足
                 BigInteger ETHMasterAmount =
                         web3j.ethGetBalance(maskerUser.getAddress(), DefaultBlockParameterName.LATEST).send().getBalance();
-                if (ETHMasterAmount.compareTo(new BigInteger("1")) == -1) {
+                if (ETHMasterAmount.compareTo(new BigInteger("10")) == -1) {
                     return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_ERROR, "主账户以特币不足");
                 }
                 //沒有以特币默认充值5个以特币
                 Credentials credentialsMasterAccount = Credentials.create(maskerUser.getPrivateKey());
                 TransactionReceipt transferETH = Transfer.sendFunds(web3j, credentialsMasterAccount, fromUser.getAddress(),
-                        BigDecimal.valueOf(5), Convert.Unit.ETHER).sendAsync().get();
+                        BigDecimal.valueOf(50), Convert.Unit.ETHER).sendAsync().get();
                 log.info("transferETH:{}", transferETH);
                 if (StringUtils.isEmpty(transferETH.getTransactionHash()) || transferETH.getLogs().size() == 0) {
                     log.info("主账户以太币交易失败");

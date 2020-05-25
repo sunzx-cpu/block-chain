@@ -10,7 +10,7 @@ import java.math.BigDecimal;
 public interface BlockChainService {
 
     /**
-     * 查询账户ETH代币余额
+     * 查询用户账户余额
      *
      * @param userId 关联的用户id
      * @return
@@ -19,7 +19,7 @@ public interface BlockChainService {
     public ResponseMessage getBalanceOfBitCoin(String userId);
 
     /**
-     * 查询账户ETH余额
+     * 查询用户账户以特币余额
      *
      * @param userId 关联的用户id
      * @return
@@ -63,7 +63,7 @@ public interface BlockChainService {
     public ResponseMessage createSystemWallet(String password, String accountRemark);
 
     /**
-     * ETH交易（区块链以太币，用来支付手续费和运算服务费的媒介）
+     * 以特币交易（区块链以太币，用来支付手续费和运算服务费的媒介）
      *
      * @param amount     金额
      * @param fromUserId 发起人用户id

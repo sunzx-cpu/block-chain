@@ -1,9 +1,12 @@
 package com.kmtdz.blockChain;
 
-import com.kmtdz.blockChain.entity.User;
+import com.alibaba.fastjson.JSONArray;
+import com.alibaba.fastjson.JSONObject;
 import com.kmtdz.blockChain.repository.UserRepository;
+import com.kmtdz.blockChain.service.BlockChainService;
 import com.kmtdz.blockChain.util.ToolsUtil;
 import org.junit.Test;
+import org.junit.runner.Result;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -13,23 +16,29 @@ import org.web3j.crypto.Credentials;
 import org.web3j.crypto.ECKeyPair;
 import org.web3j.crypto.WalletUtils;
 
+import javax.sql.DataSource;
 import java.io.File;
 import java.io.IOException;
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.Map;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.*;
 
 /*@RunWith(SpringRunner.class)
 @SpringBootTest*/
 public class KmtdzBlockChainApplicationTests {
 
-    /*@Autowired
+    @Autowired
     UserRepository userRepository;
     @Autowired
     ToolsUtil toolsUtil;
+    @Autowired
+    DataSource dataSource;
+    @Autowired
+    BlockChainService blockChainService;
 
-    @Test
+    /*@Test
     public void loadWalletInfo() {
         String password = "12345";
         String path = "D:/developWorkSpace/blockChainWorkSpace/eth-private/data0/keystore/UTC--2020-05-13T02-42-03.402000000Z--716088f9d51d6bce92c05fa6d73ae63e09cb87e8.json";
@@ -69,6 +78,40 @@ public class KmtdzBlockChainApplicationTests {
         System.out.println(map.get("salt"));
         String data = toolsUtil.base64Decode(map.get("result").toString(), map.get("salt").toString());
         System.out.println(data);
+    } **/
+
+    /*@Test
+    public void addUsersAccount() throws SQLException {
+        List<Map<String, Object>> list = null;
+        Connection connect = null;
+        PreparedStatement pre = null;
+        ResultSet result = null;
+        try {
+            connect = dataSource.getConnection();
+            pre = connect.prepareStatement("select * from tb_user where id <> 1 and id <> 23 and id <> 49");
+            result = pre.executeQuery();
+            list = new ArrayList<>();
+            while (result.next()) {
+                Map<String, Object> map = new HashMap<>();
+                map.put("id", result.getObject("id"));
+                list.add(map);
+            }
+            createWallet(list);
+            if (result != null) result.close();
+            if (pre != null) pre.close();
+            if (connect != null) connect.close();
+        } catch (SQLException e) {
+            e.printStackTrace();
+            result.close();
+            pre.close();
+            connect.close();
+        }
+    }
+
+    public void createWallet(List<Map<String, Object>> list) {
+        for (Map<String, Object> maps : list) {
+            blockChainService.createETHWallet("123456", String.valueOf(maps.get("id")));
+        }
     }*/
 
 }
