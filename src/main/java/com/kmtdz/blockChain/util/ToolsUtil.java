@@ -1,6 +1,6 @@
 package com.kmtdz.blockChain.util;
 
-import org.springframework.stereotype.Repository;
+import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 import sun.misc.BASE64Decoder;
 import sun.misc.BASE64Encoder;
@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Random;
 
-@Repository
+@Component
 public class ToolsUtil {
 
     /**
