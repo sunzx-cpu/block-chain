@@ -53,7 +53,7 @@ public class BlockChainServiceImpl implements BlockChainService {
     private SystemUserRepository systemUserRepository;
 
     /**
-     * 查询账户ETH代币余额
+     * 查询用户账户余额
      *
      * @param userId 关联的用户id
      * @return
@@ -63,21 +63,21 @@ public class BlockChainServiceImpl implements BlockChainService {
     public ResponseMessage getBalanceOfBitCoin(String userId) {
         User user = userRepository.findByUserId(userId);
         if (StringUtils.isEmpty(user))
-            return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_ERROR, "用户没有钱包，请创建后重试");
+            return ResponseMessage.newErrorInstance("用户没有钱包，请创建后重试");
         TransactionManager transactionManager = new ClientTransactionManager(web3j, user.getAddress());
         Erc20NiceToken erc20NiceToken = Erc20NiceToken.load(erc20Properties.getContractAddress(), web3j, transactionManager, GAS_PRICE, GAS_LIMIT);
         try {
             if (!erc20NiceToken.isValid()) {
-                return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_ERROR, "加载合约失败");
+                return ResponseMessage.newErrorInstance("加载合约失败");
             }
             BigInteger balanceOf = erc20NiceToken.balanceOf(new Address(user.getAddress())).send().getValue();
             log.info("【账户 {} 余额: {}】", user.getAddress(), balanceOf);
             Map map = new HashMap();
             map.put("ETHAmount", balanceOf);
-            return ResponseMessage.newOkInstance(ResponseMessage.STATUS_OK, map, "查询账户ETH代币成功");
+            return ResponseMessage.newOkInstance(map, "查询账户ETH代币成功");
         } catch (Exception e) {
             log.info("【查询账户 {} ETH代币余额失败】", user.getAddress(), e);
-            return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_ERROR, "查询账户ETH代币余额失败", e);
+            return ResponseMessage.newErrorInstance("查询账户ETH代币余额失败", e);
         }
     }
 
@@ -91,26 +91,26 @@ public class BlockChainServiceImpl implements BlockChainService {
     public ResponseMessage getSystemUserBalanceOfBitCoin(String accountRemark) {
         SystemUser systemUser = systemUserRepository.findByAccountRemark(accountRemark);
         if (StringUtils.isEmpty(systemUser))
-            return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_ERROR, "系统用户没有钱包，请创建后重试");
+            return ResponseMessage.newErrorInstance("系统用户没有钱包，请创建后重试");
         TransactionManager transactionManager = new ClientTransactionManager(web3j, systemUser.getAddress());
         Erc20NiceToken erc20NiceToken = Erc20NiceToken.load(erc20Properties.getContractAddress(), web3j, transactionManager, GAS_PRICE, GAS_LIMIT);
         try {
             if (!erc20NiceToken.isValid()) {
-                return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_ERROR, "加载合约失败");
+                return ResponseMessage.newErrorInstance("加载合约失败");
             }
             BigInteger balanceOf = erc20NiceToken.balanceOf(new Address(systemUser.getAddress())).send().getValue();
             log.info("【账户 {} 余额: {}】", systemUser.getAddress(), balanceOf);
             Map map = new HashMap();
             map.put("ETHAmount", balanceOf);
-            return ResponseMessage.newOkInstance(ResponseMessage.STATUS_OK, map, "查询账户ETH代币成功");
+            return ResponseMessage.newOkInstance(map, "查询账户ETH代币成功");
         } catch (Exception e) {
             log.info("【查询账户 {} ETH代币余额失败】", systemUser.getAddress(), e);
-            return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_ERROR, "查询账户ETH代币余额失败", e);
+            return ResponseMessage.newErrorInstance("查询账户ETH代币余额失败", e);
         }
     }
 
     /**
-     * 查询账户ETH余额
+     * 查询用户账户以特币余额
      *
      * @param userId 关联的用户id
      * @return
@@ -142,18 +142,18 @@ public class BlockChainServiceImpl implements BlockChainService {
     public ResponseMessage getSystemUserBalanceOfETH(String accountRemark) {
         SystemUser systemUser = systemUserRepository.findByAccountRemark(accountRemark);
         if (StringUtils.isEmpty(systemUser)) {
-            return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_ERROR, "用户没有钱包，请创建后重试");
+            return ResponseMessage.newErrorInstance("用户没有钱包，请创建后重试");
         }
         try {
             BigInteger amountWei = web3j.ethGetBalance(systemUser.getAddress(), DefaultBlockParameterName.LATEST).send().getBalance();
             Map map = new HashMap();
             map.put("account", Convert.fromWei(String.valueOf(amountWei), Convert.Unit.ETHER));
-            return ResponseMessage.newOkInstance(ResponseMessage.STATUS_OK, map, "查询成功");
+            return ResponseMessage.newOkInstance(map, "查询成功");
 //            return String.valueOf(Convert.fromWei(String.valueOf(amountWei), Convert.Unit.ETHER).toBigInteger());
         } catch (IOException e) {
             log.info("【查询账户 {} ETH余额失败】", systemUser.getAddress(), e);
         }
-        return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_ERROR, "查询账户ETH余额失败");
+        return ResponseMessage.newErrorInstance("查询账户ETH余额失败");
     }
 
     /**
@@ -198,10 +198,10 @@ public class BlockChainServiceImpl implements BlockChainService {
             //保存用户钱包
             blockChainDao.saveUser(password, address, mnemonicList, privateKey, publicKey, keystore.toString(), userId);
 
-            return ResponseMessage.newOkInstance(ResponseMessage.STATUS_OK, "创建用户钱包成功");
+            return ResponseMessage.newOkInstance("创建用户钱包成功");
         } catch (Exception e) {
             log.info("创建用户钱包失败", e);
-            return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_ERROR, "创建用户钱包失败", e);
+            return ResponseMessage.newErrorInstance("创建用户钱包失败", e);
         }
     }
 
@@ -248,120 +248,120 @@ public class BlockChainServiceImpl implements BlockChainService {
             blockChainDao.saveSystemUser(password, address, mnemonicList, privateKey, publicKey, keystore.toString(),
                     accountRemark);
 
-            return ResponseMessage.newOkInstance(ResponseMessage.STATUS_OK, "创建系统钱包成功");
+            return ResponseMessage.newOkInstance("创建系统钱包成功");
         } catch (Exception e) {
             log.info("创建系统钱包失败", e);
-            return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_ERROR, "创建系统钱包失败", e);
+            return ResponseMessage.newErrorInstance("创建系统钱包失败", e);
         }
     }
 
     /**
-     * ETH转账
+     * 以特币交易
      *
-     * @param amount     金额
-     * @param fromUserId 发起人用户id
-     * @param toUserId   目标用户id
+     * @param amount 金额
+     * @param payer  付款人
+     * @param payee  收款人
      * @return
      * @Auther sunzx
      */
     @Override
-    public String transferETHWallet(BigDecimal amount, String fromUserId, String toUserId) {
-        User fromUser = userRepository.findByUserId(fromUserId);
-        User toUser = userRepository.findByUserId(toUserId);
+    public ResponseMessage transferETHWallet(long amount, String payer, String payee) {
+        User fromUser = userRepository.findByUserId(payer);
+        User toUser = userRepository.findByUserId(payee);
         if (StringUtils.isEmpty(fromUser) || StringUtils.isEmpty(toUser)) {
-            return "用户没有钱包，请创建后重试";
+            return ResponseMessage.newErrorInstance("用户没有钱包，请创建后重试", payer, payee);
         }
         //加载转账所需的凭证，用私钥
         Credentials credentials = Credentials.create(fromUser.getPrivateKey());
         try {
-            TransactionReceipt transactionReceipt = Transfer.sendFunds(web3j, credentials, toUser.getAddress(), amount, Convert.Unit.ETHER).sendAsync().get();
+            TransactionReceipt transactionReceipt = Transfer.sendFunds(web3j, credentials, toUser.getAddress(), BigDecimal.valueOf(amount), Convert.Unit.ETHER).sendAsync().get();
             String hash = transactionReceipt.getTransactionHash();
             if ("".equals(hash) || "" == hash || null == hash) {
-                log.info("账户余额不足");
-                return "账户ETH余额不足";
+                log.info("账户以特币余额不足");
+                return ResponseMessage.newErrorInstance("账户以特币余额不足", payer, payee);
             }
             log.info("transactionReceipt:{}", transactionReceipt);
-            log.info("转账 {} 个ETH成功", amount);
-            return "转账" + amount + "个ETH成功";
+            log.info("转账 {} 个以特币成功", amount);
+            return ResponseMessage.newOkInstance("转账" + amount + "个以特币成功", payer, payee);
         } catch (Exception e) {
-            log.info("转账 {} 个ETH失败：{}", amount, e);
+            log.info("转账 {} 个以特币失败：{}", amount, e);
+            return ResponseMessage.newErrorInstance("转账" + amount + "个以特币失败", e, payer, payee);
         }
-        return "转账" + amount + "个ETH失败";
     }
 
     /**
      * 余额支付
      *
-     * @param transactionAmount 交易金额
-     * @param payer             付款人
-     * @param orderNumber       订单号
-     * @param remarks           备注
-     * @param createTime        交易时间
+     * @param amount      交易金额
+     * @param payer       付款人
+     * @param orderNumber 订单号
+     * @param remarks     备注
+     * @param createTime  交易时间
      * @return
      * @Auther sunzx
      */
     @Override
-    public ResponseMessage transferTokenWallet(long transactionAmount, String payer, String orderNumber, String remarks, String createTime) {
+    public ResponseMessage transferTokenWallet(long amount, String payer, String orderNumber, String remarks, String createTime) {
         User fromUser = userRepository.findByUserId(payer);
         SystemUser maskerUser = systemUserRepository.findByAccountRemark(erc20Properties.getMasterAccount());
         if (StringUtils.isEmpty(fromUser))
-            return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_ERROR, "用户没有钱包，请创建后重试");
+            return ResponseMessage.newErrorInstance("用户没有钱包，请创建后重试", payer, "");
         if (StringUtils.isEmpty(maskerUser))
-            return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_ERROR, "没有主账户钱包");
+            return ResponseMessage.newErrorInstance("没有主账户钱包", payer, "");
         //加载转账所需的凭证，用私钥
         Credentials credentials = Credentials.create(fromUser.getPrivateKey());
         Erc20NiceToken erc20NiceToken = Erc20NiceToken.load(erc20Properties.getContractAddress(), web3j, credentials, GAS_PRICE, GAS_LIMIT);
         try {
             if (!erc20NiceToken.isValid()) {
-                return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_ERROR, "加载合约失败");
+                return ResponseMessage.newErrorInstance("加载合约失败", payer, "");
             }
             //判断有余额才可以交易
             BigInteger balanceOf = erc20NiceToken.balanceOf(new Address(fromUser.getAddress())).send().getValue();
-            if (balanceOf.compareTo(new BigInteger(String.valueOf(transactionAmount))) == -1) {
+            if (balanceOf.compareTo(new BigInteger(String.valueOf(amount))) == -1) {
                 log.info("账户余额不足，无法进行交易");
-                return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_ERROR, "账户余额不足，无法进行交易");
+                return ResponseMessage.newErrorInstance("账户余额不足，无法进行交易", payer, "");
             }
 
             //判断用户账户以特币是否充足
             BigInteger ETHAmount = web3j.ethGetBalance(fromUser.getAddress(), DefaultBlockParameterName.LATEST).send().getBalance();
-            if (ETHAmount.compareTo(new BigInteger("1")) == -1) {
+            if (ETHAmount.compareTo(new BigInteger("10")) == -1) {
                 //判断主账户以特币是否充足
                 BigInteger ETHMasterAmount =
                         web3j.ethGetBalance(maskerUser.getAddress(), DefaultBlockParameterName.LATEST).send().getBalance();
-                if (ETHMasterAmount.compareTo(new BigInteger("1")) == -1) {
-                    return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_ERROR, "主账户以特币不足");
+                if (ETHMasterAmount.compareTo(new BigInteger("10")) == -1) {
+                    return ResponseMessage.newErrorInstance("主账户以特币不足", payer, "");
                 }
                 //沒有以特币默认充值5个以特币
                 Credentials credentialsMasterAccount = Credentials.create(maskerUser.getPrivateKey());
                 TransactionReceipt transferETH = Transfer.sendFunds(web3j, credentialsMasterAccount, fromUser.getAddress(),
-                        BigDecimal.valueOf(5), Convert.Unit.ETHER).sendAsync().get();
+                        BigDecimal.valueOf(50), Convert.Unit.ETHER).sendAsync().get();
                 log.info("transferETH:{}", transferETH);
                 if (StringUtils.isEmpty(transferETH.getTransactionHash()) || transferETH.getLogs().size() == 0) {
                     log.info("主账户以太币交易失败");
-                    return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_ERROR, "主账户以太币交易失败");
+                    return ResponseMessage.newErrorInstance("主账户以太币交易失败", payer, "");
                 }
             }
 
             //交易
-            TransactionReceipt transactionReceipt = erc20NiceToken.transfer(new Address(maskerUser.getAddress()), new Uint256(transactionAmount)).sendAsync().get();
+            TransactionReceipt transactionReceipt = erc20NiceToken.transfer(new Address(maskerUser.getAddress()), new Uint256(amount)).sendAsync().get();
             log.info("transactionReceipt:{}", transactionReceipt);
             if (StringUtils.isEmpty(transactionReceipt.getTransactionHash()) || transactionReceipt.getLogs().size() == 0) {
                 log.info("交易失败");
                 //保存交易信息到数据库
-                blockChainDao.saveTransactionRecord(payer, maskerUser.getAccountRemark(), orderNumber, transactionAmount, remarks, createTime,
+                blockChainDao.saveTransactionRecord(payer, maskerUser.getAccountRemark(), orderNumber, amount, remarks, createTime,
                         transactionReceipt.toString(), 0);
-                return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_ERROR, "交易失败");
+                return ResponseMessage.newErrorInstance("交易失败", payer, "");
             }
 
             //保存交易信息到数据库
-            blockChainDao.saveTransactionRecord(payer, maskerUser.getAccountRemark(), orderNumber, transactionAmount, remarks, createTime,
+            blockChainDao.saveTransactionRecord(payer, maskerUser.getAccountRemark(), orderNumber, amount, remarks, createTime,
                     transactionReceipt.toString(), 1);
 
-            log.info("交易 {} 成功", transactionAmount);
-            return ResponseMessage.newOkInstance(ResponseMessage.STATUS_OK, "交易" + transactionAmount + "成功");
+            log.info("交易 {} 成功", amount);
+            return ResponseMessage.newOkInstance("交易" + amount + "成功", payer, "");
         } catch (Exception e) {
-            log.info("交易 {} 异常：{}", transactionAmount, e);
-            return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_ERROR, "交易" + transactionAmount + "异常", e);
+            log.info("交易 {} 异常：{}", amount, e);
+            return ResponseMessage.newErrorInstance("交易" + amount + "异常", e, payer, "");
         }
     }
 
@@ -369,7 +369,7 @@ public class BlockChainServiceImpl implements BlockChainService {
      * 授信额度
      *
      * @param amount      金额
-     * @param toUserId    目标用户id
+     * @param payee       收款人
      * @param operate     操作者
      * @param createTime  授信时间
      * @param orderNumber 授信单号
@@ -377,26 +377,26 @@ public class BlockChainServiceImpl implements BlockChainService {
      * @Auther sunzx
      */
     @Override
-    public ResponseMessage approveBalance(long amount, String toUserId, String operate, String createTime, String orderNumber) {
+    public ResponseMessage approveBalance(long amount, String payee, String operate, String createTime, String orderNumber) {
         SystemUser maskerUser = systemUserRepository.findByAccountRemark(erc20Properties.getMasterAccount());
-        User toUser = userRepository.findByUserId(toUserId);
+        User toUser = userRepository.findByUserId(payee);
         if (StringUtils.isEmpty(toUser))
-            return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_ERROR, "用户没有钱包，请创建后重试");
+            return ResponseMessage.newErrorInstance("用户没有钱包，请创建后重试", "", payee);
         if (StringUtils.isEmpty(maskerUser))
-            return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_ERROR, "没有主账户钱包");
+            return ResponseMessage.newErrorInstance("没有主账户钱包", "", payee);
         //加载转账所需的凭证，用私钥
         Credentials credentials = Credentials.create(maskerUser.getPrivateKey());
         Erc20NiceToken erc20NiceToken = Erc20NiceToken.load(erc20Properties.getContractAddress(), web3j, credentials, GAS_PRICE, GAS_LIMIT);
         try {
             if (!erc20NiceToken.isValid()) {
-                return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_ERROR, "加载合约失败");
+                return ResponseMessage.newErrorInstance("加载合约失败", "", payee);
             }
 
             //判断主账户余额是否充足
             BigInteger balanceOf = erc20NiceToken.balanceOf(new Address(maskerUser.getAddress())).send().getValue();
             if (balanceOf.compareTo(new BigInteger(String.valueOf(amount))) == -1) {
                 log.info("主账户额度不足");
-                return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_ERROR, "主账户额度不足");
+                return ResponseMessage.newErrorInstance("主账户额度不足", "", payee);
             }
 
             //授信
@@ -404,22 +404,21 @@ public class BlockChainServiceImpl implements BlockChainService {
             String hash = transactionReceipt.getTransactionHash();
             if ("".equals(hash) || "" == hash || null == hash) {
                 log.info("账户 {} 给账户 {} 授信额度 {} 失败", maskerUser.getAddress(), toUser.getAddress(), amount);
-                return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_ERROR, "授信额度" + amount + "失败");
+                return ResponseMessage.newErrorInstance("授信额度" + amount + "失败", "", payee);
             }
             log.info("账户 {} 给账户 {} 授信额度 {} 成功", maskerUser.getAddress(), toUser.getAddress(), amount);
 
             //保存授信记录
-            blockChainDao.saveApproveRecord(maskerUser.getAccountRemark(), toUserId, amount, operate + "给" + toUserId + "授信",
-                    createTime,
-                    1, orderNumber);
+            blockChainDao.saveApproveRecord(maskerUser.getAccountRemark(), payee, amount, operate + "给" + payee + "授信",
+                    createTime, 1, orderNumber);
 
-            return ResponseMessage.newOkInstance(ResponseMessage.STATUS_OK, "授信额度" + amount + "成功");
+            return ResponseMessage.newOkInstance("授信额度" + amount + "成功", "", payee);
         } catch (Exception e) {
             log.info("账户 {} 给账户 {} 授信额度 {} 失败", maskerUser.getAddress(), toUser.getAddress(), amount, e);
             //保存授信记录
-            blockChainDao.saveApproveRecord(maskerUser.getAccountRemark(), toUserId, amount, operate + "给" + toUserId + "授信", createTime,
+            blockChainDao.saveApproveRecord(maskerUser.getAccountRemark(), payee, amount, operate + "给" + payee + "授信", createTime,
                     0, orderNumber);
-            return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_ERROR, "授信额度" + amount + "失败", e);
+            return ResponseMessage.newErrorInstance("授信额度" + amount + "失败", e, "", payee);
         }
     }
 
@@ -435,24 +434,24 @@ public class BlockChainServiceImpl implements BlockChainService {
         SystemUser maskerUser = systemUserRepository.findByAccountRemark(erc20Properties.getMasterAccount());
         User toUser = userRepository.findByUserId(toUserId);
         if (StringUtils.isEmpty(toUser))
-            return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_ERROR, "用户没有钱包，请创建后重试");
+            return ResponseMessage.newErrorInstance("用户没有钱包，请创建后重试");
         if (StringUtils.isEmpty(maskerUser))
-            return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_ERROR, "没有主账户钱包");
+            return ResponseMessage.newErrorInstance("没有主账户钱包");
         //加载转账所需的凭证
         Credentials credentials = Credentials.create(maskerUser.getPrivateKey());
         Erc20NiceToken erc20NiceToken = Erc20NiceToken.load(erc20Properties.getContractAddress(), web3j, credentials, GAS_PRICE, GAS_LIMIT);
         try {
             if (!erc20NiceToken.isValid()) {
-                return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_ERROR, "加载合约失败");
+                return ResponseMessage.newErrorInstance("加载合约失败");
             }
             Uint256 transactionReceipt = erc20NiceToken.allowance(new Address(maskerUser.getAddress()), new Address(toUser.getAddress())).sendAsync().get();
             log.info("查询 {} 账户给 {} 授信额度 {} 成功", maskerUser.getAddress(), toUser.getAddress(), transactionReceipt.getValue());
             Map map = new HashMap();
             map.put("balanceValue", transactionReceipt.getValue());
-            return ResponseMessage.newOkInstance(ResponseMessage.STATUS_OK, map, "查询授信额度成功");
+            return ResponseMessage.newOkInstance(map, "查询授信额度成功");
         } catch (Exception e) {
             log.info("查询 {} 账户给 {} 授信额度失败", maskerUser.getAddress(), toUser.getAddress());
-            return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_ERROR, "查询授信额度失败", e);
+            return ResponseMessage.newErrorInstance("查询授信额度失败", e);
         }
     }
 
@@ -475,31 +474,44 @@ public class BlockChainServiceImpl implements BlockChainService {
         User fromUser = userRepository.findByUserId(payer);
         User toUser = userRepository.findByUserId(payee);
         if (StringUtils.isEmpty(fromUser))
-            return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_ERROR, "支付人没有钱包，请创建后重试");
+            return ResponseMessage.newErrorInstance("支付人没有钱包，请创建后重试", payer, payee);
         if (StringUtils.isEmpty(toUser))
-            return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_ERROR, "收款人没有钱包，请创建后重试");
+            return ResponseMessage.newErrorInstance("收款人没有钱包，请创建后重试", payer, payee);
         if (StringUtils.isEmpty(maskerUser))
-            return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_ERROR, "没有主账户钱包");
+            return ResponseMessage.newErrorInstance("没有主账户钱包", payer, payee);
         //加载转账所需的凭证
         Credentials credentials = Credentials.create(fromUser.getPrivateKey());
         Erc20NiceToken erc20NiceToken = Erc20NiceToken.load(erc20Properties.getContractAddress(), web3j, credentials, GAS_PRICE, GAS_LIMIT);
         try {
             if (!erc20NiceToken.isValid()) {
-                return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_ERROR, "加载合约失败");
+                return ResponseMessage.newErrorInstance("加载合约失败", payer, payee);
             }
 
-            //判断主账户以特币是否充足
-            BigInteger ETHAmount = web3j.ethGetBalance(maskerUser.getAddress(), DefaultBlockParameterName.LATEST).send().getBalance();
-            if (ETHAmount.compareTo(new BigInteger("1")) == -1) {
-                log.info("主账户以特币不足");
-                return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_ERROR, "主账户以特币不足");
+            //判断支付账户以特币是否充足
+            BigInteger ETHAmount = web3j.ethGetBalance(fromUser.getAddress(), DefaultBlockParameterName.LATEST).send().getBalance();
+            if (ETHAmount.compareTo(new BigInteger("10")) == -1) {
+                //判断主账户以特币是否充足
+                BigInteger ETHMasterAmount =
+                        web3j.ethGetBalance(maskerUser.getAddress(), DefaultBlockParameterName.LATEST).send().getBalance();
+                if (ETHMasterAmount.compareTo(new BigInteger("10")) == -1) {
+                    return ResponseMessage.newErrorInstance("主账户以特币不足", payer, payee);
+                }
+                //沒有以特币默认充值5个以特币
+                Credentials credentialsMasterAccount = Credentials.create(maskerUser.getPrivateKey());
+                TransactionReceipt transferETH = Transfer.sendFunds(web3j, credentialsMasterAccount, fromUser.getAddress(),
+                        BigDecimal.valueOf(50), Convert.Unit.ETHER).sendAsync().get();
+                log.info("transferETH:{}", transferETH);
+                if (StringUtils.isEmpty(transferETH.getTransactionHash()) || transferETH.getLogs().size() == 0) {
+                    log.info("主账户以太币交易失败");
+                    return ResponseMessage.newErrorInstance("主账户以太币交易失败", payer, payee);
+                }
             }
 
             //判断主账户余额是否充足
             BigInteger balanceOf = erc20NiceToken.balanceOf(new Address(maskerUser.getAddress())).send().getValue();
             if (balanceOf.compareTo(new BigInteger(String.valueOf(amount))) == -1) {
                 log.info("主账户额度不足");
-                return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_ERROR, "主账户额度不足");
+                return ResponseMessage.newErrorInstance("主账户额度不足", payer, payee);
             }
             //授信交易
             TransactionReceipt transactionReceipt = erc20NiceToken.transferFrom(new Address(maskerUser.getAddress()), new Address(toUser.getAddress()), new Uint256(amount)).sendAsync().get();
@@ -509,7 +521,7 @@ public class BlockChainServiceImpl implements BlockChainService {
                 blockChainDao.saveApproveTransactionRecord(payer, payee, orderNumber, amount, remarks,
                         createTime, transactionReceipt.toString(), 0);
                 log.info("账户授信交易失败");
-                return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_ERROR, "账户授信交易失败");
+                return ResponseMessage.newErrorInstance("账户授信交易失败", payer, payee);
             }
 
             //保存授信额度支付记录
@@ -517,10 +529,10 @@ public class BlockChainServiceImpl implements BlockChainService {
                     createTime, transactionReceipt.toString(), 1);
 
             log.info("授信转账 {} 成功", amount);
-            return ResponseMessage.newOkInstance(ResponseMessage.STATUS_OK, "授信转账" + amount + "成功");
+            return ResponseMessage.newOkInstance("授信转账" + amount + "成功", payer, payee);
         } catch (Exception e) {
             log.info("授信转账 {} 异常：{}", amount, e);
-            return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_ERROR, "授信转账" + amount + "异常", e);
+            return ResponseMessage.newErrorInstance("授信转账" + amount + "异常", e, payer, payee);
         }
     }
 
@@ -541,34 +553,34 @@ public class BlockChainServiceImpl implements BlockChainService {
         User toUser = userRepository.findByUserId(payee);
         SystemUser maskerUser = systemUserRepository.findByAccountRemark(erc20Properties.getMasterAccount());
         if (StringUtils.isEmpty(distributionUser))
-            return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_ERROR, "没有分销账户钱包");
+            return ResponseMessage.newErrorInstance("没有分销账户钱包", "", payee);
         if (StringUtils.isEmpty(toUser))
-            return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_ERROR, "收款人没有钱包");
+            return ResponseMessage.newErrorInstance("收款人没有钱包", "", payee);
         //加载转账所需的凭证
         Credentials credentials = Credentials.create(distributionUser.getPrivateKey());
         Erc20NiceToken erc20NiceToken = Erc20NiceToken.load(erc20Properties.getContractAddress(), web3j, credentials, GAS_PRICE, GAS_LIMIT);
         try {
             if (!erc20NiceToken.isValid()) {
-                return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_ERROR, "加载合约失败");
+                return ResponseMessage.newErrorInstance("加载合约失败", "", payee);
             }
 
             //判断分销账户以特币是否充足
             BigInteger ETHAmount = web3j.ethGetBalance(distributionUser.getAddress(), DefaultBlockParameterName.LATEST).send().getBalance();
-            if (ETHAmount.compareTo(new BigInteger("1")) == -1) {
+            if (ETHAmount.compareTo(new BigInteger("10")) == -1) {
                 //判断主账户以特币是否充足
                 BigInteger ETHMasterAmount =
                         web3j.ethGetBalance(maskerUser.getAddress(), DefaultBlockParameterName.LATEST).send().getBalance();
-                if (ETHMasterAmount.compareTo(new BigInteger("1")) == -1) {
-                    return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_ERROR, "主账户以特币不足");
+                if (ETHMasterAmount.compareTo(new BigInteger("10")) == -1) {
+                    return ResponseMessage.newErrorInstance("主账户以特币不足", "", payee);
                 }
                 //沒有以特币默认充值5个以特币
                 Credentials credentialsMasterAccount = Credentials.create(maskerUser.getPrivateKey());
                 TransactionReceipt transferETH = Transfer.sendFunds(web3j, credentialsMasterAccount, distributionUser.getAddress(),
-                        BigDecimal.valueOf(5), Convert.Unit.ETHER).sendAsync().get();
+                        BigDecimal.valueOf(50), Convert.Unit.ETHER).sendAsync().get();
                 log.info("transferETH:{}", transferETH);
                 if (StringUtils.isEmpty(transferETH.getTransactionHash()) || transferETH.getLogs().size() == 0) {
                     log.info("主账户以太币交易失败");
-                    return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_ERROR, "主账户以太币交易失败");
+                    return ResponseMessage.newErrorInstance("主账户以太币交易失败", "", payee);
                 }
             }
 
@@ -576,7 +588,7 @@ public class BlockChainServiceImpl implements BlockChainService {
             BigInteger balanceOf = erc20NiceToken.balanceOf(new Address(maskerUser.getAddress())).send().getValue();
             if (balanceOf.compareTo(new BigInteger(String.valueOf(amount))) == -1) {
                 log.info("分销账户额度不足");
-                return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_ERROR, "分销账户额度不足");
+                return ResponseMessage.newErrorInstance("分销账户额度不足", "", payee);
             }
 
             //交易
@@ -589,17 +601,17 @@ public class BlockChainServiceImpl implements BlockChainService {
                 blockChainDao.saveDistributionTransactionRecord(distributionUser.getAccountRemark(), payee, orderNumber,
                         amount, remarks, createTime, transactionReceipt.toString(), 0);
                 log.info("交易 {} 成功", amount);
-                return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_ERROR, "交易失败");
+                return ResponseMessage.newErrorInstance("交易失败", "", payee);
             }
             //保存交易信息到数据库
             blockChainDao.saveDistributionTransactionRecord(distributionUser.getAccountRemark(), payee, orderNumber,
                     amount, remarks, createTime, transactionReceipt.toString(), 1);
             log.info("交易 {} 成功", amount);
-            return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_OK, "交易成功");
+            return ResponseMessage.newErrorInstance("交易成功", "", payee);
         } catch (Exception e) {
             e.printStackTrace();
             log.info("交易 {} 异常 {}", amount, e);
-            return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_ERROR, "交易异常", e);
+            return ResponseMessage.newErrorInstance("交易异常", e, "", payee);
         }
     }
 
@@ -620,34 +632,34 @@ public class BlockChainServiceImpl implements BlockChainService {
         User fromUser = userRepository.findByUserId(payer);
         SystemUser maskerUser = systemUserRepository.findByAccountRemark(erc20Properties.getMasterAccount());
         if (StringUtils.isEmpty(workshopUser))
-            return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_ERROR, "没有修理厂账户钱包");
+            return ResponseMessage.newErrorInstance("没有修理厂账户钱包", payer, "");
         if (StringUtils.isEmpty(fromUser))
-            return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_ERROR, "付款人没有钱包");
+            return ResponseMessage.newErrorInstance("付款人没有钱包", payer, "");
         //加载所需凭证
         Credentials credentials = Credentials.create(fromUser.getPrivateKey());
         Erc20NiceToken erc20NiceToken = Erc20NiceToken.load(erc20Properties.getContractAddress(), web3j, credentials, GAS_PRICE, GAS_LIMIT);
         try {
             if (!erc20NiceToken.isValid()) {
-                return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_ERROR, "加载合约失败");
+                return ResponseMessage.newErrorInstance("加载合约失败", payer, "");
             }
 
             //判断修理厂用户账户以特币是否充足
             BigInteger ETHAmount = web3j.ethGetBalance(fromUser.getAddress(), DefaultBlockParameterName.LATEST).send().getBalance();
-            if (ETHAmount.compareTo(new BigInteger("1")) == -1) {
+            if (ETHAmount.compareTo(new BigInteger("10")) == -1) {
                 //判断主账户以特币是否充足
                 BigInteger ETHMasterAmount =
                         web3j.ethGetBalance(maskerUser.getAddress(), DefaultBlockParameterName.LATEST).send().getBalance();
-                if (ETHMasterAmount.compareTo(new BigInteger("1")) == -1) {
-                    return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_ERROR, "主账户以特币不足");
+                if (ETHMasterAmount.compareTo(new BigInteger("10")) == -1) {
+                    return ResponseMessage.newErrorInstance("主账户以特币不足", payer, "");
                 }
                 //沒有以特币默认充值5个以特币
                 Credentials credentialsMasterAccount = Credentials.create(maskerUser.getPrivateKey());
                 TransactionReceipt transferETH = Transfer.sendFunds(web3j, credentialsMasterAccount, fromUser.getAddress(),
-                        BigDecimal.valueOf(5), Convert.Unit.ETHER).sendAsync().get();
+                        BigDecimal.valueOf(50), Convert.Unit.ETHER).sendAsync().get();
                 log.info("transferETH:{}", transferETH);
                 if (StringUtils.isEmpty(transferETH.getTransactionHash()) || transferETH.getLogs().size() == 0) {
                     log.info("主账户以太币交易失败");
-                    return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_ERROR, "主账户以太币交易失败");
+                    return ResponseMessage.newErrorInstance("主账户以太币交易失败", payer, "");
                 }
             }
 
@@ -655,7 +667,7 @@ public class BlockChainServiceImpl implements BlockChainService {
             BigInteger balanceOf = erc20NiceToken.balanceOf(new Address(fromUser.getAddress())).send().getValue();
             if (balanceOf.compareTo(new BigInteger(String.valueOf(amount))) == -1) {
                 log.info("修理厂用户账户额度不足");
-                return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_ERROR, "修理厂用户账户额度不足");
+                return ResponseMessage.newErrorInstance("修理厂用户账户额度不足", payer, "");
             }
 
             //交易
@@ -668,18 +680,18 @@ public class BlockChainServiceImpl implements BlockChainService {
                 blockChainDao.saveWorkshopTransactionRecord(payer, workshopUser.getAccountRemark(), orderNumber,
                         amount, remarks, createTime, transactionReceipt.toString(), 0);
                 log.info("交易 {} 失败", amount);
-                return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_ERROR, "交易失败");
+                return ResponseMessage.newErrorInstance("交易失败", payer, "");
             }
             //保存交易信息到数据库
             blockChainDao.saveWorkshopTransactionRecord(payer, workshopUser.getAccountRemark(), orderNumber,
                     amount, remarks, createTime, transactionReceipt.toString(), 1);
             log.info("交易 {} 成功", amount);
-            return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_OK, "交易成功");
+            return ResponseMessage.newErrorInstance("交易成功", payer, "");
 
         } catch (Exception e) {
             e.printStackTrace();
             log.info("交易 {} 异常 {}", amount, e);
-            return ResponseMessage.newErrorInstance(ResponseMessage.STATUS_ERROR, "交易异常", e);
+            return ResponseMessage.newErrorInstance("交易异常", e, payer, "");
         }
     }
 
