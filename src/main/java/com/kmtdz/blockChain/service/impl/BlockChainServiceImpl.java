@@ -3,8 +3,7 @@ package com.kmtdz.blockChain.service.impl;
 import com.kmtdz.blockChain.Erc20NiceToken;
 import com.kmtdz.blockChain.dao.BlockChainDao;
 import com.kmtdz.blockChain.entity.*;
-import com.kmtdz.blockChain.repository.SystemUserRepository;
-import com.kmtdz.blockChain.repository.UserRepository;
+import com.kmtdz.blockChain.repository.*;
 import com.kmtdz.blockChain.service.BlockChainService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -51,6 +50,14 @@ public class BlockChainServiceImpl implements BlockChainService {
     private BlockChainDao blockChainDao;
     @Autowired
     private SystemUserRepository systemUserRepository;
+    @Autowired
+    private ApproveTransactionRecordRepository approveTransactionRecordRepository;
+    @Autowired
+    private TransactionRecordRepository transactionRecordRepository;
+    @Autowired
+    private DistributionTransactionRecordRepository distributionTransactionRecordRepository;
+    @Autowired
+    private WorkshopTransactionRecordRepository workshopTransactionRecordRepository;
 
     /**
      * 查询用户账户余额
@@ -302,6 +309,16 @@ public class BlockChainServiceImpl implements BlockChainService {
      */
     @Override
     public ResponseMessage transferTokenWallet(long amount, String payer, String orderNumber, String remarks, String createTime) {
+        //查询是否有交易失败记录
+        TransactionRecord transactionRecord = transactionRecordRepository.findByOrderNumber(orderNumber);
+        if (transactionRecord != null) {
+            if (transactionRecord.getStatus() == 0) {
+                log.info("该条是交易失败记录，请处理,订单号：{}", orderNumber);
+                return ResponseMessage.newErrorInstance("该条是交易失败记录，请处理，订单号：" + orderNumber + "", payer, "");
+            }
+            log.info("已存在交易记录");
+            return ResponseMessage.newErrorInstance("已存在交易记录", payer, "");
+        }
         User fromUser = userRepository.findByUserId(payer);
         SystemUser maskerUser = systemUserRepository.findByAccountRemark(erc20Properties.getMasterAccount());
         if (StringUtils.isEmpty(fromUser))
@@ -468,8 +485,17 @@ public class BlockChainServiceImpl implements BlockChainService {
      * @Auther sunzx
      */
     @Override
-    public ResponseMessage transferFromAllowance(long amount, String payer, String payee, String orderNumber, String remarks,
-                                                 String createTime) {
+    public ResponseMessage transferFromAllowance(long amount, String payer, String payee, String orderNumber, String remarks, String createTime) {
+        //查询是否有交易失败记录
+        ApproveTransactionRecord approveTransactionRecord = approveTransactionRecordRepository.findByOrderNumber(orderNumber);
+        if (approveTransactionRecord != null) {
+            if (approveTransactionRecord.getStatus() == 0) {
+                log.info("该条是交易失败记录，请处理,订单号：{}", orderNumber);
+                return ResponseMessage.newErrorInstance("该条是交易失败记录，请处理，订单号：" + orderNumber + "", payer, payee);
+            }
+            log.info("已存在交易记录");
+            return ResponseMessage.newErrorInstance("已存在交易记录", payer, payee);
+        }
         SystemUser maskerUser = systemUserRepository.findByAccountRemark(erc20Properties.getMasterAccount());
         User fromUser = userRepository.findByUserId(payer);
         User toUser = userRepository.findByUserId(payee);
@@ -549,6 +575,16 @@ public class BlockChainServiceImpl implements BlockChainService {
      */
     @Override
     public ResponseMessage distributionTransaction(long amount, String payee, String orderNumber, String remarks, String createTime) {
+        //查询是否有交易失败记录
+        DistributionTransactionRecord distributionTransactionRecord = distributionTransactionRecordRepository.findByOrderNumber(orderNumber);
+        if (distributionTransactionRecord != null) {
+            if (distributionTransactionRecord.getStatus() == 0) {
+                log.info("该条是交易失败记录，请处理,订单号：{}", orderNumber);
+                return ResponseMessage.newErrorInstance("该条是交易失败记录，请处理,订单号：" + orderNumber + "", "", payee);
+            }
+            log.info("已存在交易记录");
+            return ResponseMessage.newErrorInstance("已存在交易记录", "", payee);
+        }
         SystemUser distributionUser = systemUserRepository.findByAccountRemark(erc20Properties.getDistributionAccount());
         User toUser = userRepository.findByUserId(payee);
         SystemUser maskerUser = systemUserRepository.findByAccountRemark(erc20Properties.getMasterAccount());
@@ -628,6 +664,16 @@ public class BlockChainServiceImpl implements BlockChainService {
      */
     @Override
     public ResponseMessage workshopTransaction(long amount, String payer, String orderNumber, String remarks, String createTime) {
+        //查询是否有交易失败记录
+        WorkshopTransactionRecord workshopTransactionRecord = workshopTransactionRecordRepository.findByOrderNumber(orderNumber);
+        if (workshopTransactionRecord != null) {
+            if (workshopTransactionRecord.getStatus() == 0) {
+                log.info("该条是交易失败记录，请处理,订单号：{}", orderNumber);
+                return ResponseMessage.newErrorInstance("该条是交易失败记录，请处理,订单号：" + orderNumber + "", payer, "");
+            }
+            log.info("已存在交易记录");
+            return ResponseMessage.newErrorInstance("已存在交易记录", payer, "");
+        }
         SystemUser workshopUser = systemUserRepository.findByAccountRemark(erc20Properties.getWorkshopAccount());
         User fromUser = userRepository.findByUserId(payer);
         SystemUser maskerUser = systemUserRepository.findByAccountRemark(erc20Properties.getMasterAccount());
