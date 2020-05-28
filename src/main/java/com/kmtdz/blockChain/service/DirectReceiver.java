@@ -1,7 +1,5 @@
 package com.kmtdz.blockChain.service;
 
-import com.alibaba.fastjson.JSON;
-import com.alibaba.fastjson.JSONObject;
 import com.kmtdz.blockChain.entity.ResponseMessage;
 import com.kmtdz.blockChain.entity.TypeEnum;
 import com.rabbitmq.client.Channel;
@@ -114,16 +112,6 @@ public class DirectReceiver {
             default:
                 break;
         }
-        consumerResult(responseMessage, param, channel, message);
-    }
-
-    /**
-     * 消费返回信息
-     *
-     * @param responseMessage
-     */
-    @RabbitListener(queues = "blockChainQueueResult") //监听队列名称
-    public void consumerResult(ResponseMessage responseMessage, Map<String, Object> param, Channel channel, Message message) throws IOException {
         //消费失败放入死信队列
         if (responseMessage.isStatus() == false) {
             log.info("blockChainQueueCall消费失败: {}", param.toString());
@@ -150,16 +138,16 @@ public class DirectReceiver {
      * @param message
      * @throws IOException
      */
-    /*@RabbitListener(queues = "deadQueue")
+    @RabbitListener(queues = "deadQueue")
     @RabbitHandler
     public void process(Map<String, Object> param, Channel channel, Message message) throws IOException {
         try {
             log.info("DirectQueue消费者收到消息并NACK返回  : {}", param.toString());
-            channel.basicReject(message.getMessageProperties().getDeliveryTag(), false);
+//            channel.basicReject(message.getMessageProperties().getDeliveryTag(), false);
         } catch (Exception e) {
             e.printStackTrace();
-            channel.basicReject(message.getMessageProperties().getDeliveryTag(), true);
+//            channel.basicReject(message.getMessageProperties().getDeliveryTag(), true);
         }
-    }*/
+    }
 
 }

@@ -24,24 +24,4 @@ public class RabbitConsumerConfig {
         return new Queue("blockChainQueueCall", true);
     }
 
-    /**
-     * 交换机 起名：blockChainExchangeCall
-     *
-     * @return
-     */
-    @Bean
-    public DirectExchange directExchange() {
-        return new DirectExchange("blockChainExchangeCall", true, false);
-    }
-
-    /**
-     * 绑定  将队列和交换机绑定, 并设置用于匹配键：blockChainKeyCall
-     *
-     * @return
-     */
-    @Bean
-    public Binding binding() {
-        return BindingBuilder.bind(queue()).to(directExchange()).with("blockChainKeyCall");
-    }
-
 }
