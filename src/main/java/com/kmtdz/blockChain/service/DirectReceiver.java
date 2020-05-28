@@ -1,5 +1,7 @@
 package com.kmtdz.blockChain.service;
 
+import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONObject;
 import com.kmtdz.blockChain.entity.ResponseMessage;
 import com.kmtdz.blockChain.entity.TypeEnum;
 import com.rabbitmq.client.Channel;
@@ -41,7 +43,7 @@ public class DirectReceiver {
      */
     @RabbitListener(queues = "blockChainQueueCall") //监听队列名称
     @RabbitHandler
-    public void process(Map<String, Object> param, Channel channel, Message message) throws IOException {
+    public void consumptionQueue(Map<String, Object> param, Channel channel, Message message) throws IOException {
         String amount = "";
         String payer = "";
         String payee = "";
@@ -84,39 +86,80 @@ public class DirectReceiver {
             accountRemark = String.valueOf(param.get("accountRemark"));
         }
         //判断消息队列调用哪一个方法
+        ResponseMessage responseMessage = null;
         switch (TypeEnum.getByValue((Integer) param.get("type"))) {
             case TRANSFERETH:
-                consumerResult(blockChainService.transferETHWallet(Long.parseLong(amount), payer, payee));
+                responseMessage = blockChainService.transferETHWallet(Long.parseLong(amount), payer, payee);
                 break;
             case TRANSFERBALANCE:
-                consumerResult(blockChainService.transferTokenWallet(Long.parseLong(amount), payer, orderNumber, remarks, createTime));
+                responseMessage = blockChainService.transferTokenWallet(Long.parseLong(amount), payer, orderNumber, remarks, createTime);
                 break;
             case APPROVEBALANCE:
-                consumerResult(blockChainService.approveBalance(Long.parseLong(amount), payee, operate, createTime, orderNumber));
+                responseMessage = blockChainService.approveBalance(Long.parseLong(amount), payee, operate, createTime, orderNumber);
                 break;
             case TRANSFERAPPROVE:
-                consumerResult(blockChainService.transferFromAllowance(Long.parseLong(amount), payer, payee, orderNumber, remarks, createTime));
+                responseMessage = blockChainService.transferFromAllowance(Long.parseLong(amount), payer, payee, orderNumber, remarks, createTime);
                 break;
             case DISTRIBUTIONTRANSFER:
-                consumerResult(blockChainService.distributionTransaction(Long.parseLong(amount), payee, orderNumber, remarks, createTime));
+                responseMessage = blockChainService.distributionTransaction(Long.parseLong(amount), payee, orderNumber, remarks, createTime);
                 break;
             case WORKSHOPTRANSFER:
-                consumerResult(blockChainService.workshopTransaction(Long.parseLong(amount), payer, orderNumber, remarks, createTime));
+                responseMessage = blockChainService.workshopTransaction(Long.parseLong(amount), payer, orderNumber, remarks, createTime);
                 break;
             case CREATEACCWALLET:
-                consumerResult(blockChainService.createETHWallet(password, userId));
+                responseMessage = blockChainService.createETHWallet(password, userId);
                 break;
             case CREATESYSWALLET:
-                consumerResult(blockChainService.createSystemWallet(password, accountRemark));
+                responseMessage = blockChainService.createSystemWallet(password, accountRemark);
             default:
                 break;
         }
-        log.info("blockChainQueueCall消费者收到消息: {}", param.toString());
+        consumerResult(responseMessage, param, channel, message);
     }
 
+    /**
+     * 消费返回信息
+     *
+     * @param responseMessage
+     */
     @RabbitListener(queues = "blockChainQueueResult") //监听队列名称
-    public void consumerResult(ResponseMessage responseMessage) {
-        rabbitTemplate.convertAndSend("blockChainExchangeCall", "blockChainKeyResult", responseMessage);
-        log.info("blockChainQueueResult提供者已返回消费消息：", responseMessage.toString());
+    public void consumerResult(ResponseMessage responseMessage, Map<String, Object> param, Channel channel, Message message) throws IOException {
+        //消费失败放入死信队列
+        if (responseMessage.isStatus() == false) {
+            log.info("blockChainQueueCall消费失败: {}", param.toString());
+            rabbitTemplate.convertAndSend("deadExchange", "deadRouting", param);
+            //返回错误信息
+            rabbitTemplate.convertAndSend("blockChainExchangeResult", "blockChainKeyResult", responseMessage);
+        } else {
+            try {
+                log.info("blockChainQueueCall消费成功消息: {}", param.toString());
+                channel.basicAck(message.getMessageProperties().getDeliveryTag(), false);
+                rabbitTemplate.convertAndSend("blockChainExchangeResult", "blockChainKeyResult", responseMessage);
+                log.info("blockChainQueueResult提供者已返回消费信息：{}", responseMessage.toString());
+            } catch (Exception e) {
+                channel.basicReject(message.getMessageProperties().getDeliveryTag(), true);
+            }
+        }
     }
+
+    /**
+     * 消费死信队列记录
+     *
+     * @param param
+     * @param channel
+     * @param message
+     * @throws IOException
+     */
+    /*@RabbitListener(queues = "deadQueue")
+    @RabbitHandler
+    public void process(Map<String, Object> param, Channel channel, Message message) throws IOException {
+        try {
+            log.info("DirectQueue消费者收到消息并NACK返回  : {}", param.toString());
+            channel.basicReject(message.getMessageProperties().getDeliveryTag(), false);
+        } catch (Exception e) {
+            e.printStackTrace();
+            channel.basicReject(message.getMessageProperties().getDeliveryTag(), true);
+        }
+    }*/
+
 }

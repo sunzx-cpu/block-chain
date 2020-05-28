@@ -34,13 +34,13 @@ public class RabbitProviderConfig {
     }
 
     /**
-     * 交换机 起名：blockChainExchangeCall
+     * 交换机 起名：blockChainExchangeResult
      *
      * @return
      */
     @Bean
     public DirectExchange directExchange() {
-        return new DirectExchange("blockChainExchangeCall", true, false);
+        return new DirectExchange("blockChainExchangeResult", true, false);
     }
 
     /**

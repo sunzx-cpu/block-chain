@@ -1,15 +1,14 @@
 package com.kmtdz.blockChain.entity;
-
 import lombok.Data;
 
 import java.io.Serializable;
 
 @Data
 public class ResponseMessage implements Serializable {
-    private static final long serialVersionUID = -9118152874804791391L;
 
     public static final boolean STATUS_OK = true;
-    public static final boolean STATUS_ERROR = true;
+    public static final boolean STATUS_ERROR = false;
+    private static final long serialVersionUID = 2877095752020193515L;
 
     private boolean status;     // 状态
     private Object data;        // 返回值
@@ -18,7 +17,12 @@ public class ResponseMessage implements Serializable {
     private String payer;       // 付款人id
     private String payee;       // 收款人id
 
+    public ResponseMessage() {
+        super();
+    }
+
     public ResponseMessage(boolean status, Object data, Exception e, String msg, String payer, String payee) {
+        super();
         this.status = status;
         this.data = data;
         this.e = e;

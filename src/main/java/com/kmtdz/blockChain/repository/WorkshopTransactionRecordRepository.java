@@ -6,4 +6,6 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface WorkshopTransactionRecordRepository extends MongoRepository<WorkshopTransactionRecord, Long> {
+    //根据订单查询
+    public WorkshopTransactionRecord findByOrderNumber(String orderNumber);
 }
