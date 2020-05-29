@@ -87,7 +87,7 @@ public class DirectReceiver {
         ResponseMessage responseMessage = null;
         switch (TypeEnum.getByValue((Integer) param.get("type"))) {
             case TRANSFERETH:
-                responseMessage = blockChainService.transferETHWallet(Long.parseLong(amount), payer, payee);
+                responseMessage = blockChainService.transferETHWallet(Long.parseLong(amount), payee);
                 break;
             case TRANSFERBALANCE:
                 responseMessage = blockChainService.transferTokenWallet(Long.parseLong(amount), payer, orderNumber, remarks, createTime);
@@ -116,21 +116,19 @@ public class DirectReceiver {
             default:
                 break;
         }
-        //消费失败放入死信队列
-        if (responseMessage.isStatus() == false) {
+        try {
+            log.info("blockChainQueueCall消费成功消息: {}", param.toString());
+            channel.basicAck(message.getMessageProperties().getDeliveryTag(), false);
+            rabbitTemplate.convertAndSend("blockChainExchangeResult", "blockChainKeyResult", responseMessage);
+            log.info("blockChainQueueResult提供者已返回消费信息：{}", responseMessage.toString());
+        } catch (Exception e) {
+            //消费异常放入死信队列
             log.info("blockChainQueueCall消费失败: {}", param.toString());
+            param.put("e", e.toString());
             rabbitTemplate.convertAndSend("deadExchange", "deadRouting", param);
             //返回错误信息
             rabbitTemplate.convertAndSend("blockChainExchangeResult", "blockChainKeyResult", responseMessage);
-        } else {
-            try {
-                log.info("blockChainQueueCall消费成功消息: {}", param.toString());
-                channel.basicAck(message.getMessageProperties().getDeliveryTag(), false);
-                rabbitTemplate.convertAndSend("blockChainExchangeResult", "blockChainKeyResult", responseMessage);
-                log.info("blockChainQueueResult提供者已返回消费信息：{}", responseMessage.toString());
-            } catch (Exception e) {
-                channel.basicReject(message.getMessageProperties().getDeliveryTag(), true);
-            }
+            channel.basicReject(message.getMessageProperties().getDeliveryTag(), false);
         }
     }
 
