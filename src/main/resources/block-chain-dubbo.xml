@@ -9,8 +9,8 @@
     <dubbo:application name="blockChain-dubbo-server" />
 
     <!-- 使用nacos注册中心暴露服务地址 -->
-    <dubbo:registry address="nacos://127.0.0.1:8848" />
-<!--    <dubbo:registry address="nacos://127.0.0.1:8848" />-->
+    <dubbo:registry address="nacos://122.51.232.176:8848" />
+<!--    <dubbo:registry address="nacos://47.108.25.220:8848" />-->
 
     <!-- 用dubbo协议在20880端口暴露服务 -->
     <dubbo:protocol name="dubbo" port="-1" />
