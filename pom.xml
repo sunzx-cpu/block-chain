@@ -10,7 +10,7 @@
     </parent>
     <groupId>com.kmtdz</groupId>
     <artifactId>blockChain</artifactId>
-    <version>0.0.1-SNAPSHOT</version>
+    <version>V2.0.0_Beta</version>
     <name>kmtdz-block-chain</name>
     <description>blockChain project for Spring Boot</description>
 
