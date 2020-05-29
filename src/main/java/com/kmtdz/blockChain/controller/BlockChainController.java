@@ -112,7 +112,7 @@ public class BlockChainController {
     }
 
     /**
-     * ETH代币转账（允许在区块链进行交易的数字货币）
+     * 余额支付（允许在区块链进行交易的数字货币）
      *
      * @param transactionAmount 交易金额
      * @param payer             付款人
