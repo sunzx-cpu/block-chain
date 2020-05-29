@@ -68,7 +68,7 @@ public interface BlockChainService {
      * @return
      * @Auther sunzx
      */
-    public ResponseMessage transferETHWallet(long amount, String payee);
+    public ResponseMessage transferETHWallet(long amount, String payer, String payee);
 
     /**
      * 余额支付（允许在区块链进行交易的数字货币）
