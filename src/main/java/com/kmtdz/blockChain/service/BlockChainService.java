@@ -61,15 +61,14 @@ public interface BlockChainService {
     public ResponseMessage createSystemWallet(String password, String accountRemark);
 
     /**
-     * 以特币交易（区块链以太币，用来支付手续费和运算服务费的媒介）
+     * 转以特币（区块链以太币，用来支付手续费和运算服务费的媒介）
      *
      * @param amount 金额
-     * @param payer  付款人
      * @param payee  收款人
      * @return
      * @Auther sunzx
      */
-    public ResponseMessage transferETHWallet(long amount, String payer, String payee);
+    public ResponseMessage transferETHWallet(long amount, String payee);
 
     /**
      * 余额支付（允许在区块链进行交易的数字货币）
