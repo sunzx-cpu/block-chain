@@ -33,8 +33,8 @@ public class KmtdzBlockChainApplicationTests {
     UserRepository userRepository;
     @Autowired
     ToolsUtil toolsUtil;
-    @Autowired
-    DataSource dataSource;
+//    @Autowired
+//    DataSource dataSource;
     @Autowired
     BlockChainService blockChainService;
 
@@ -68,17 +68,17 @@ public class KmtdzBlockChainApplicationTests {
         } catch (CipherException e) {
             e.printStackTrace();
         }
-    }
+    }**/
 
-    @Test
+   /* @Test
     public void base64Test() {
-        String str = "123";
+        String str = "1";
         Map<String, Object> map = toolsUtil.base64Encode(str);
         System.out.println(map.get("result"));
         System.out.println(map.get("salt"));
         String data = toolsUtil.base64Decode(map.get("result").toString(), map.get("salt").toString());
         System.out.println(data);
-    } **/
+    }*/
 
     /*@Test
     public void addUsersAccount() throws SQLException {

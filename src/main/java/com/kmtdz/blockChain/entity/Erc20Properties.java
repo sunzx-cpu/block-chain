@@ -21,4 +21,6 @@ public class Erc20Properties {
     private String distributionAccount;
     //修理厂账户
     private String workshopAccount;
+    //微信账户
+    private String wxAccount;
 }
