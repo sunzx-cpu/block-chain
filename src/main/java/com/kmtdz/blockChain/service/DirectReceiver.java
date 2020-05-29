@@ -109,6 +109,10 @@ public class DirectReceiver {
                 break;
             case CREATESYSWALLET:
                 responseMessage = blockChainService.createSystemWallet(password, accountRemark);
+                break;
+            case WXTRANSFER:
+                responseMessage = blockChainService.wxTransaction(Long.parseLong(amount), payee, orderNumber, remarks, createTime);
+                break;
             default:
                 break;
         }
@@ -146,7 +150,7 @@ public class DirectReceiver {
 //            channel.basicReject(message.getMessageProperties().getDeliveryTag(), false);
         } catch (Exception e) {
             e.printStackTrace();
-//            channel.basicReject(message.getMessageProperties().getDeliveryTag(), true);
+            channel.basicReject(message.getMessageProperties().getDeliveryTag(), true);
         }
     }
 

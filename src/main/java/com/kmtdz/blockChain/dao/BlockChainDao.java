@@ -31,6 +31,8 @@ public class BlockChainDao {
     private DistributionTransactionRecordRepository distributionTransactionRecordRepository;
     @Autowired
     private WorkshopTransactionRecordRepository workshopTransactionRecordRepository;
+    @Autowired
+    private WxTransactionRecordRepository wxTransactionRecordRepository;
 
     /**
      * 保存用户钱包
@@ -73,13 +75,14 @@ public class BlockChainDao {
     public void saveSystemUser(String password, String address, String mnemonicList, String privateKey, String publicKey,
                                String keystore, String accountRemark) {
         SystemUser systemUser = new SystemUser();
-        systemUser.setPassword(password);
+        systemUser.setPassword(toolsUtil.base64Encode(password).get("result").toString());
         systemUser.setAddress(address);
         systemUser.setMnemonicList(mnemonicList);
         systemUser.setPrivateKey(privateKey);
         systemUser.setPublicKey(publicKey);
         systemUser.setKeystore(keystore);
         systemUser.setAccountRemark(accountRemark);
+        systemUser.setCreateTime(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));
         systemUserRepository.insert(systemUser);
     }
 
@@ -146,7 +149,7 @@ public class BlockChainDao {
      * @Auther sunzx
      */
     public void saveApproveTransactionRecord(String payer, String payee, String orderNumber, long amount, String remarks,
-                                      String createTime, String transactionReceipt, int status) {
+                                             String createTime, String transactionReceipt, int status) {
         ApproveTransactionRecord approveTransactionRecord = new ApproveTransactionRecord();
         approveTransactionRecord.setPayer(payer);
         approveTransactionRecord.setPayee(payee);
@@ -161,6 +164,7 @@ public class BlockChainDao {
 
     /**
      * 保存分销交易信息
+     *
      * @param payer
      * @param payee
      * @param orderNumber
@@ -186,6 +190,7 @@ public class BlockChainDao {
 
     /**
      * 保存修理厂交易信息
+     *
      * @param payer
      * @param payee
      * @param orderNumber
@@ -196,7 +201,7 @@ public class BlockChainDao {
      * @param status
      */
     public void saveWorkshopTransactionRecord(String payer, String payee, String orderNumber, long amount, String remarks,
-                                                  String createTime, String transactionReceipt, int status) {
+                                              String createTime, String transactionReceipt, int status) {
         WorkshopTransactionRecord workshopTransactionRecord = new WorkshopTransactionRecord();
         workshopTransactionRecord.setPayer(payer);
         workshopTransactionRecord.setPayee(payee);
@@ -207,5 +212,31 @@ public class BlockChainDao {
         workshopTransactionRecord.setTransactionReceipt(transactionReceipt);
         workshopTransactionRecord.setStatus(status);
         workshopTransactionRecordRepository.insert(workshopTransactionRecord);
+    }
+
+    /**
+     * 保存微信交易信息
+     *
+     * @param payer
+     * @param payee
+     * @param orderNumber
+     * @param amount
+     * @param remarks
+     * @param createTime
+     * @param transactionReceipt
+     * @param status
+     */
+    public void saveWxTransactionRecord(String payer, String payee, String orderNumber, long amount, String remarks,
+                                        String createTime, String transactionReceipt, int status) {
+        WxTransactionRecord wxTransactionRecord = new WxTransactionRecord();
+        wxTransactionRecord.setPayer(payer);
+        wxTransactionRecord.setPayee(payee);
+        wxTransactionRecord.setOrderNumber(orderNumber);
+        wxTransactionRecord.setAmount(amount);
+        wxTransactionRecord.setRemarks(remarks);
+        wxTransactionRecord.setCreateTime(createTime);
+        wxTransactionRecord.setTransactionReceipt(transactionReceipt);
+        wxTransactionRecord.setStatus(status);
+        wxTransactionRecordRepository.insert(wxTransactionRecord);
     }
 }

@@ -44,7 +44,7 @@ public class BlockChainController {
      * @Auther sunzx
      */
     @PostMapping("/getBalanceOfETH")
-    public String getBalanceOfETH(String userId) {
+    public ResponseMessage getBalanceOfETH(String userId) {
         return blockChainService.getBalanceOfETH(userId);
     }
 
@@ -71,7 +71,7 @@ public class BlockChainController {
     }
 
     /**
-     * 创建钱包
+     * 创建用户钱包
      *
      * @param password
      * @param userId
@@ -81,6 +81,19 @@ public class BlockChainController {
     @PostMapping("/createETHWallet")
     public ResponseMessage createETHWallet(String password, String userId) {
         return blockChainService.createETHWallet(password, userId);
+    }
+
+    /**
+     * 创建系统账户钱包
+     *
+     * @param password
+     * @param accountRemark
+     * @return
+     * @Auther sunzx
+     */
+    @PostMapping("/createSystemWallet")
+    public ResponseMessage createSystemWallet(String password, String accountRemark) {
+        return blockChainService.createSystemWallet(password, accountRemark);
     }
 
     /**
@@ -160,6 +173,10 @@ public class BlockChainController {
         return blockChainService.transferFromAllowance(amount, payer, payee, orderNumber, remarks, createTime);
     }
 
+    /**
+     * 消息队列测试
+     * @return
+     */
     @GetMapping("/sendDirectMessage")
     public String sendDirectMessage() {
         String messageId = String.valueOf(UUID.randomUUID());

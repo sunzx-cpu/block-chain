@@ -2,8 +2,6 @@ package com.kmtdz.blockChain.service;
 
 import com.kmtdz.blockChain.entity.ResponseMessage;
 
-import java.math.BigDecimal;
-
 /**
  * 电子货币service接口
  */
@@ -25,7 +23,7 @@ public interface BlockChainService {
      * @return
      * @Auther sunzx
      */
-    public String getBalanceOfETH(String userId);
+    public ResponseMessage getBalanceOfETH(String userId);
 
     /**
      * 查询系统账户余额
@@ -148,5 +146,17 @@ public interface BlockChainService {
      * @Auther sunzx
      */
     public ResponseMessage workshopTransaction(long amount, String payer, String orderNumber, String remarks, String createTime);
+
+    /**
+     * 微信电子货币支付
+     *
+     * @param amount      交易金额
+     * @param payee       收款人
+     * @param orderNumber 订单号
+     * @param remarks     备注
+     * @param createTime  交易时间
+     * @return
+     */
+    public ResponseMessage wxTransaction(long amount, String payee, String orderNumber, String remarks, String createTime);
 
 }
