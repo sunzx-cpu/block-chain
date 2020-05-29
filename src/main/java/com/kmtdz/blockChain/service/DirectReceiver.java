@@ -87,7 +87,7 @@ public class DirectReceiver {
         ResponseMessage responseMessage = null;
         switch (TypeEnum.getByValue((Integer) param.get("type"))) {
             case TRANSFERETH:
-                responseMessage = blockChainService.transferETHWallet(Long.parseLong(amount), payee);
+                responseMessage = blockChainService.transferETHWallet(Long.parseLong(amount),payer, payee);
                 break;
             case TRANSFERBALANCE:
                 responseMessage = blockChainService.transferTokenWallet(Long.parseLong(amount), payer, orderNumber, remarks, createTime);
