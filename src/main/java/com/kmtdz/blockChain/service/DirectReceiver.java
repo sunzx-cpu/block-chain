@@ -124,9 +124,9 @@ public class DirectReceiver {
         } catch (Exception e) {
             //消费异常放入死信队列
             log.info("blockChainQueueCall消费失败: {}", param.toString());
-            param.put("e", e.toString());
             rabbitTemplate.convertAndSend("deadExchange", "deadRouting", param);
             //返回错误信息
+            responseMessage.setE(e);
             rabbitTemplate.convertAndSend("blockChainExchangeResult", "blockChainKeyResult", responseMessage);
             channel.basicReject(message.getMessageProperties().getDeliveryTag(), false);
         }
