@@ -358,7 +358,8 @@ public class BlockChainServiceImpl implements BlockChainService {
                 TransactionReceipt transferETH = Transfer.sendFunds(web3j, credentialsMasterAccount, fromUser.getAddress(),
                         new BigDecimal(50), Convert.Unit.ETHER).sendAsync().get();
                 log.info("transferETH:{}", transferETH);
-                if (StringUtils.isEmpty(transferETH.getTransactionHash()) || transferETH.getLogs().size() == 0) {
+                String hash = transferETH.getTransactionHash();
+                if ("".equals(hash) || "" == hash || null == hash) {
                     log.info("主账户以太币交易失败");
                     return ResponseMessage.newErrorInstance("主账户以太币交易失败", payer, "");
                 }
@@ -532,7 +533,8 @@ public class BlockChainServiceImpl implements BlockChainService {
                 TransactionReceipt transferETH = Transfer.sendFunds(web3j, credentialsMasterAccount, fromUser.getAddress(),
                         new BigDecimal(50), Convert.Unit.ETHER).sendAsync().get();
                 log.info("transferETH:{}", transferETH);
-                if (StringUtils.isEmpty(transferETH.getTransactionHash()) || transferETH.getLogs().size() == 0) {
+                String hash = transferETH.getTransactionHash();
+                if ("".equals(hash) || "" == hash || null == hash) {
                     log.info("主账户以太币交易失败");
                     return ResponseMessage.newErrorInstance("主账户以太币交易失败", payer, payee);
                 }
@@ -626,7 +628,8 @@ public class BlockChainServiceImpl implements BlockChainService {
                 TransactionReceipt transferETH = Transfer.sendFunds(web3j, credentialsMasterAccount, distributionUser.getAddress(),
                         new BigDecimal(50), Convert.Unit.ETHER).sendAsync().get();
                 log.info("transferETH:{}", transferETH);
-                if (StringUtils.isEmpty(transferETH.getTransactionHash()) || transferETH.getLogs().size() == 0) {
+                String hash = transferETH.getTransactionHash();
+                if ("".equals(hash) || "" == hash || null == hash) {
                     log.info("主账户以太币交易失败");
                     return ResponseMessage.newErrorInstance("主账户以太币交易失败", "", payee);
                 }
@@ -715,7 +718,8 @@ public class BlockChainServiceImpl implements BlockChainService {
                 TransactionReceipt transferETH = Transfer.sendFunds(web3j, credentialsMasterAccount, fromUser.getAddress(),
                         new BigDecimal(50), Convert.Unit.ETHER).sendAsync().get();
                 log.info("transferETH:{}", transferETH);
-                if (StringUtils.isEmpty(transferETH.getTransactionHash()) || transferETH.getLogs().size() == 0) {
+                String hash = transferETH.getTransactionHash();
+                if ("".equals(hash) || "" == hash || null == hash) {
                     log.info("主账户以太币交易失败");
                     return ResponseMessage.newErrorInstance("主账户以太币交易失败", payer, "");
                 }
@@ -804,7 +808,8 @@ public class BlockChainServiceImpl implements BlockChainService {
                 TransactionReceipt transferETH = Transfer.sendFunds(web3j, credentialsMasterAccount, wxUser.getAddress(),
                         new BigDecimal(50), Convert.Unit.ETHER).sendAsync().get();
                 log.info("transferETH:{}", transferETH);
-                if (StringUtils.isEmpty(transferETH.getTransactionHash()) || transferETH.getLogs().size() == 0) {
+                String hash = transferETH.getTransactionHash();
+                if ("".equals(hash) || "" == hash || null == hash) {
                     log.info("主账户以太币交易失败");
                     return ResponseMessage.newErrorInstance("主账户以太币交易失败", "", payee);
                 }
