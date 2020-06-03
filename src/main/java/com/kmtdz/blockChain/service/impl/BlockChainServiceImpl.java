@@ -811,7 +811,7 @@ public class BlockChainServiceImpl implements BlockChainService {
             }
 
             //判断微信账户余额是否充足
-            BigInteger balanceOf = erc20NiceToken.balanceOf(new Address(maskerUser.getAddress())).send().getValue();
+            BigInteger balanceOf = erc20NiceToken.balanceOf(new Address(wxUser.getAddress())).send().getValue();
             if (balanceOf.compareTo(new BigInteger(String.valueOf(amount))) == -1) {
                 log.info("微信账户额度不足");
                 return ResponseMessage.newErrorInstance("微信账户额度不足", "", payee);
