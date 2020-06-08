@@ -117,7 +117,11 @@ public class DirectReceiver {
                 break;
         }
         try {
-            log.info("blockChainQueueCall消费成功消息: {}", param.toString());
+            if (responseMessage.isStatus()){
+                log.info("blockChainQueueCall消费成功消息: {}", param.toString());
+            } else {
+                log.info("blockChainQueueCall消费失败消息: {}", param.toString());
+            }
             channel.basicAck(message.getMessageProperties().getDeliveryTag(), false);
             rabbitTemplate.convertAndSend("blockChainExchangeResult", "blockChainKeyResult", responseMessage);
             log.info("blockChainQueueResult提供者已返回消费信息：{}", responseMessage.toString());
