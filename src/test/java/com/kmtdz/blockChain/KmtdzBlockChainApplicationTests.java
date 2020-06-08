@@ -4,6 +4,7 @@ import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.kmtdz.blockChain.repository.UserRepository;
 import com.kmtdz.blockChain.service.BlockChainService;
+import com.kmtdz.blockChain.service.impl.BlockChainServiceImpl;
 import com.kmtdz.blockChain.util.ToolsUtil;
 import org.junit.Test;
 import org.junit.runner.Result;
@@ -114,4 +115,8 @@ public class KmtdzBlockChainApplicationTests {
         }
     }*/
 
+    /*@Test
+    public void wxTransfer() {
+        blockChainService.wxTransaction(100,"72", "WX20200607045f7f7d02d8","微信支付", "2020-06-07 15:41:02");
+    }*/
 }
