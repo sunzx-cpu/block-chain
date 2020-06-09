@@ -179,6 +179,10 @@ public class BlockChainServiceImpl implements BlockChainService {
     @Override
     public ResponseMessage createETHWallet(String password, String userId) {
         try {
+            User user = userRepository.findByUserId(userId);
+            if (user != null){
+                return ResponseMessage.newErrorInstance("用户钱包已存在");
+            }
             //存放keystore文件的目录
             String keystorePath = erc20Properties.getKeystorePath();
 
@@ -228,6 +232,10 @@ public class BlockChainServiceImpl implements BlockChainService {
     @Override
     public ResponseMessage createSystemWallet(String password, String accountRemark) {
         try {
+            SystemUser systemUser = systemUserRepository.findByAccountRemark(accountRemark);
+            if (systemUser != null){
+                return ResponseMessage.newErrorInstance("系统钱包已存在");
+            }
             //存放keystore文件的目录
             String keystorePath = erc20Properties.getKeystorePath();
 
