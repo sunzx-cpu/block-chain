@@ -859,6 +859,7 @@ public class BlockChainServiceImpl implements BlockChainService {
      *
      * @param amount      交易金额
      * @param payer       付款人
+     * @param payee       收款人
      * @param orderNumber 提现订单号
      * @param remarks     备注
      * @param createTime  交易时间
@@ -948,6 +949,5 @@ public class BlockChainServiceImpl implements BlockChainService {
             return ResponseMessage.newErrorInstance("交易异常", e, payer, payee);
         }
     }
-
 
 }
