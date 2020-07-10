@@ -16,7 +16,8 @@ public enum TypeEnum {
     WORKSHOPTRANSFER(6),       //修理厂交易
     CREATEACCWALLET(7),        //创建用户钱包
     CREATESYSWALLET(8),        //创建系统钱包
-    WXTRANSFER(9);             //微信交易
+    WXTRANSFER(9),             //微信交易
+    CASHBALANCE(10);           //提现交易
 
     private int code;
 
