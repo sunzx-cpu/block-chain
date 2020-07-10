@@ -169,6 +169,6 @@ public interface BlockChainService {
      * @return
      * @Auther ycshang
      */
-    public ResponseMessage cashTransaction(long amount, String payer, String orderNumber, String remarks, String createTime);
+    public ResponseMessage cashTransaction(long amount, String payer, String payee, String orderNumber, String remarks, String createTime);
 
 }

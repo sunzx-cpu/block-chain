@@ -866,7 +866,7 @@ public class BlockChainServiceImpl implements BlockChainService {
      * @Auther ycshang
      */
     @Override
-    public ResponseMessage cashTransaction(long amount, String payer, String orderNumber, String remarks, String createTime) {
+    public ResponseMessage cashTransaction(long amount, String payer,String payee, String orderNumber, String remarks, String createTime) {
         WorkshopTransactionRecord workshopTransactionRecord = workshopTransactionRecordRepository.findByOrderNumber(orderNumber);
         if (workshopTransactionRecord != null) {
             if (workshopTransactionRecord.getStatus() == 0) {
@@ -877,15 +877,13 @@ public class BlockChainServiceImpl implements BlockChainService {
             return ResponseMessage.newErrorInstance("已存在交易记录", payer, "");
         }
 
-        SystemUser tixinAccount = systemUserRepository.findByAccountRemark(erc20Properties.getTixinAccount());
-
-        //系统分润账号
-        SystemUser profitAccount = systemUserRepository.findByAccountRemark(erc20Properties.getProfitAccount());
-
         User fromUser = userRepository.findByUserId(payer);
+
+        User toUser = userRepository.findByUserId(payee);
+
         SystemUser maskerUser = systemUserRepository.findByAccountRemark(erc20Properties.getMasterAccount());
-        if (StringUtils.isEmpty(tixinAccount))
-            return ResponseMessage.newErrorInstance("系统提现账户钱包", payer, "");
+        if (StringUtils.isEmpty(toUser))
+            return ResponseMessage.newErrorInstance("收款人没有钱包", payer, "");
         if (StringUtils.isEmpty(fromUser))
             return ResponseMessage.newErrorInstance("付款人没有钱包", payer, "");
         //加载所需凭证
@@ -924,53 +922,30 @@ public class BlockChainServiceImpl implements BlockChainService {
                 return ResponseMessage.newErrorInstance("提现用户账户余额是否充足", payer, "");
             }
 
-            double cash = amount * 0.9;
-
-            long  cash_long = new Double(cash).longValue(); //可提现金额
-
-            long  profit = amount - cash_long;  // 提现利润
 
             //交易
-            TransactionReceipt transactionReceipt = erc20NiceToken.transfer(new Address(tixinAccount.getAddress()),
-                    new Uint256(cash_long)).sendAsync().get();
+            TransactionReceipt transactionReceipt = erc20NiceToken.transfer(new Address(toUser.getAddress()),
+                    new Uint256(amount)).sendAsync().get();
             log.info("transactionReceipt:{}", transactionReceipt);
             if (StringUtils.isEmpty(transactionReceipt.getTransactionHash()) || transactionReceipt.getLogs().size() == 0) {
                 log.info("交易失败");
                 //保存交易信息到数据库
-                blockChainDao.saveTransactionRecord(payer, tixinAccount.getAccountRemark(), orderNumber,
-                        cash_long, remarks, createTime, transactionReceipt.toString(), 0);
+                blockChainDao.saveTransactionRecord(payer, payee, orderNumber,
+                        amount, remarks, createTime, transactionReceipt.toString(), 0);
                 log.info("交易 {} 失败", amount);
                 return ResponseMessage.newErrorInstance("交易失败", payer, "");
             }
             //保存交易信息到数据库
-            blockChainDao.saveTransactionRecord(payer, tixinAccount.getAccountRemark(), orderNumber,
-                    cash_long, remarks, createTime, transactionReceipt.toString(), 1);
+            blockChainDao.saveTransactionRecord(payer, payee, orderNumber,
+                    amount, remarks, createTime, transactionReceipt.toString(), 1);
             log.info("交易 {} 成功", amount);
 
-
-            //交易
-            transactionReceipt = erc20NiceToken.transfer(new Address(profitAccount.getAddress()),
-                    new Uint256(profit)).sendAsync().get();
-            log.info("profit_transactionReceipt:{}", transactionReceipt);
-            if (StringUtils.isEmpty(transactionReceipt.getTransactionHash()) || transactionReceipt.getLogs().size() == 0) {
-                log.info("交易失败");
-                //保存交易信息到数据库
-                blockChainDao.saveTransactionRecord(payer, profitAccount.getAccountRemark(), orderNumber,
-                        profit, remarks, createTime, transactionReceipt.toString(), 0);
-                log.info("交易 {} 失败", profit);
-                return ResponseMessage.newErrorInstance("交易失败", payer, "");
-            }
-            //保存交易信息到数据库
-            blockChainDao.saveTransactionRecord(payer, profitAccount.getAccountRemark(), orderNumber,
-                    profit, remarks, createTime, transactionReceipt.toString(), 1);
-            log.info("交易 {} 成功", amount);
-
-            return ResponseMessage.newErrorInstance("交易成功", payer, "");
+            return ResponseMessage.newErrorInstance("交易成功", payer, payee);
 
         } catch (Exception e) {
             e.printStackTrace();
             log.info("交易 {} 异常 {}", amount, e);
-            return ResponseMessage.newErrorInstance("交易异常", e, payer, "");
+            return ResponseMessage.newErrorInstance("交易异常", e, payer, payee);
         }
     }
 
