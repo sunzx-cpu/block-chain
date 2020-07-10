@@ -23,4 +23,9 @@ public class Erc20Properties {
     private String workshopAccount;
     //微信账户
     private String wxAccount;
+    //提现账号 实际到账
+    private String tixinAccount;
+    //提现账号 利润分成
+    private String profitAccount;
+
 }

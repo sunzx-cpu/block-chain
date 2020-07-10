@@ -158,4 +158,17 @@ public interface BlockChainService {
      */
     public ResponseMessage wxTransaction(long amount, String payee, String orderNumber, String remarks, String createTime);
 
+    /**
+     * 提现交易
+     *
+     * @param amount      交易金额
+     * @param payer       付款人
+     * @param orderNumber 提现订单号
+     * @param remarks     备注
+     * @param createTime  交易时间
+     * @return
+     * @Auther ycshang
+     */
+    public ResponseMessage cashTransaction(long amount, String payer, String orderNumber, String remarks, String createTime);
+
 }
