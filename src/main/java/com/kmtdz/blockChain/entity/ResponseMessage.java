@@ -8,7 +8,7 @@ public class ResponseMessage implements Serializable {
 
     public static final boolean STATUS_OK = true;
     public static final boolean STATUS_ERROR = false;
-    private static final long serialVersionUID = 2877095752020193515L;
+    private static final long serialVersionUID = -7155053042241856882L;
 
     private boolean status;     // 状态
     private Object data;        // 返回值
