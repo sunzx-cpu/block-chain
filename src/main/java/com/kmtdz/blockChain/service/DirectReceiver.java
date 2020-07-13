@@ -113,8 +113,8 @@ public class DirectReceiver {
             case WXTRANSFER:
                 responseMessage = blockChainService.wxTransaction(Long.parseLong(amount), payee, orderNumber, remarks, createTime);
                 break;
-            case CASHBALANCE:
-                responseMessage = blockChainService.cashTransaction(Long.parseLong(amount), payer, payee, orderNumber, remarks, createTime);
+            case WITHDRAWREANSFER:
+                responseMessage = blockChainService.withDrawTransaction(Long.parseLong(amount), payer, payee, orderNumber, remarks, createTime);
             default:
                 break;
         }
