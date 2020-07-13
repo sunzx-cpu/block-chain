@@ -776,6 +776,7 @@ public class BlockChainServiceImpl implements BlockChainService {
      * @param remarks     备注
      * @param createTime  交易时间
      * @return
+     * @Auther sunzx
      */
     @Override
     public ResponseMessage wxTransaction(long amount, String payee, String orderNumber, String remarks, String createTime) {
