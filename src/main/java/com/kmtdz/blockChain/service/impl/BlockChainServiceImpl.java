@@ -776,6 +776,7 @@ public class BlockChainServiceImpl implements BlockChainService {
      * @param remarks     备注
      * @param createTime  交易时间
      * @return
+     * @Auther sunzx
      */
     @Override
     public ResponseMessage wxTransaction(long amount, String payee, String orderNumber, String remarks, String createTime) {
@@ -917,8 +918,8 @@ public class BlockChainServiceImpl implements BlockChainService {
             //判断提现用户账户余额是否充足
             BigInteger balanceOf = erc20NiceToken.balanceOf(new Address(fromUser.getAddress())).send().getValue();
             if (balanceOf.compareTo(new BigInteger(String.valueOf(amount))) == -1) {
-                log.info("判断提现用户账户余额是否充足");
-                return ResponseMessage.newErrorInstance("提现用户账户余额是否充足", payer, "");
+                log.info("判断提现用户账户余额不足");
+                return ResponseMessage.newErrorInstance("提现用户账户余额不足", payer, "");
             }
 
             //交易

@@ -174,6 +174,23 @@ public class BlockChainController {
     }
 
     /**
+     * 提现交易
+     *
+     * @param amount      交易金额
+     * @param payer       付款人
+     * @param orderNumber 提现订单号
+     * @param remarks     备注
+     * @param createTime  交易时间
+     * @return
+     * @Auther sunzx
+     */
+    @PostMapping("/withDrawTransaction")
+    public ResponseMessage withDrawTransaction(long amount, String payer, String orderNumber, String remarks,
+                                                 String createTime) {
+        return blockChainService.withDrawTransaction(amount, payer, orderNumber, remarks, createTime);
+    }
+
+    /**
      * 消息队列测试
      * @return
      */

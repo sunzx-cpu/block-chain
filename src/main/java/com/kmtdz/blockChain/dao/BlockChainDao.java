@@ -175,6 +175,7 @@ public class BlockChainDao {
      * @param createTime
      * @param transactionReceipt
      * @param status
+     * @Auther sunzx
      */
     public void saveDistributionTransactionRecord(String payer, String payee, String orderNumber, long amount, String remarks,
                                                   String createTime, String transactionReceipt, int status) {
@@ -201,6 +202,7 @@ public class BlockChainDao {
      * @param createTime
      * @param transactionReceipt
      * @param status
+     * @Auther sunzx
      */
     public void saveWorkshopTransactionRecord(String payer, String payee, String orderNumber, long amount, String remarks,
                                               String createTime, String transactionReceipt, int status) {
@@ -227,6 +229,7 @@ public class BlockChainDao {
      * @param createTime
      * @param transactionReceipt
      * @param status
+     * @Auther sunzx
      */
     public void saveWxTransactionRecord(String payer, String payee, String orderNumber, long amount, String remarks,
                                         String createTime, String transactionReceipt, int status) {
@@ -253,6 +256,7 @@ public class BlockChainDao {
      * @param createTime
      * @param transactionReceipt
      * @param status
+     * @Auther sunzx
      */
     public void saveWithDrawTransactionRecord(String payer, String payee, String orderNumber, long amount, String remarks,
                                         String createTime, String transactionReceipt, int status) {
