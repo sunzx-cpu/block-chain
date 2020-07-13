@@ -25,7 +25,5 @@ public class Erc20Properties {
     private String wxAccount;
     //提现账号 实际到账
     private String withdrawAccount;
-    //提现账号 利润分成
-    private String profitAccount;
 
 }

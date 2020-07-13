@@ -861,7 +861,6 @@ public class BlockChainServiceImpl implements BlockChainService {
      *
      * @param amount      交易金额
      * @param payer       付款人
-     * @param payee       收款人
      * @param orderNumber 提现订单号
      * @param remarks     备注
      * @param createTime  交易时间
@@ -869,7 +868,7 @@ public class BlockChainServiceImpl implements BlockChainService {
      * @Auther ycshang
      */
     @Override
-    public ResponseMessage withDrawTransaction(long amount, String payer,String payee, String orderNumber, String remarks, String createTime) {
+    public ResponseMessage withDrawTransaction(long amount, String payer,String orderNumber, String remarks, String createTime) {
         WithDrawTransactionRecord withDrawTransactionRecord = withDrawTransactionRecordRepository.findByOrderNumber(orderNumber);
         if (withDrawTransactionRecord != null) {
             if (withDrawTransactionRecord.getStatus() == 0) {
@@ -880,9 +879,9 @@ public class BlockChainServiceImpl implements BlockChainService {
             return ResponseMessage.newErrorInstance("已存在交易记录", payer, "");
         }
         User fromUser = userRepository.findByUserId(payer);
-        User toUser = userRepository.findByUserId(payee);
+        SystemUser withDrawUser = systemUserRepository.findByAccountRemark(erc20Properties.getWithdrawAccount());
         SystemUser maskerUser = systemUserRepository.findByAccountRemark(erc20Properties.getMasterAccount());
-        if (StringUtils.isEmpty(toUser))
+        if (StringUtils.isEmpty(withDrawUser))
             return ResponseMessage.newErrorInstance("收款人没有钱包", payer, "");
         if (StringUtils.isEmpty(fromUser))
             return ResponseMessage.newErrorInstance("付款人没有钱包", payer, "");
@@ -923,28 +922,28 @@ public class BlockChainServiceImpl implements BlockChainService {
             }
 
             //交易
-            TransactionReceipt transactionReceipt = erc20NiceToken.transfer(new Address(toUser.getAddress()),
+            TransactionReceipt transactionReceipt = erc20NiceToken.transfer(new Address(withDrawUser.getAddress()),
                     new Uint256(amount)).sendAsync().get();
             log.info("transactionReceipt:{}", transactionReceipt);
             if (StringUtils.isEmpty(transactionReceipt.getTransactionHash()) || transactionReceipt.getLogs().size() == 0) {
                 log.info("交易失败");
                 //保存交易信息到数据库
-                blockChainDao.saveWithDrawTransactionRecord(payer, payee, orderNumber,
+                blockChainDao.saveWithDrawTransactionRecord(payer, "", orderNumber,
                         amount, remarks, createTime, transactionReceipt.toString(), 0);
                 log.info("交易 {} 失败", amount);
                 return ResponseMessage.newErrorInstance("交易失败", payer, "");
             }
             //保存交易信息到数据库
-            blockChainDao.saveWithDrawTransactionRecord(payer, payee, orderNumber,
+            blockChainDao.saveWithDrawTransactionRecord(payer, "", orderNumber,
                     amount, remarks, createTime, transactionReceipt.toString(), 1);
             log.info("交易 {} 成功", amount);
 
-            return ResponseMessage.newErrorInstance("交易成功", payer, payee);
+            return ResponseMessage.newErrorInstance("交易成功", payer, "");
 
         } catch (Exception e) {
             e.printStackTrace();
             log.info("交易 {} 异常 {}", amount, e);
-            return ResponseMessage.newErrorInstance("交易异常", e, payer, payee);
+            return ResponseMessage.newErrorInstance("交易异常", e, payer, "");
         }
     }
 
