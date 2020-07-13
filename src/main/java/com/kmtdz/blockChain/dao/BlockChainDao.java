@@ -33,6 +33,8 @@ public class BlockChainDao {
     private WorkshopTransactionRecordRepository workshopTransactionRecordRepository;
     @Autowired
     private WxTransactionRecordRepository wxTransactionRecordRepository;
+    @Autowired
+    private WithDrawTransactionRecordRepository withDrawTransactionRecordRepository;
 
     /**
      * 保存用户钱包
@@ -238,5 +240,31 @@ public class BlockChainDao {
         wxTransactionRecord.setTransactionReceipt(transactionReceipt);
         wxTransactionRecord.setStatus(status);
         wxTransactionRecordRepository.insert(wxTransactionRecord);
+    }
+
+    /**
+     * 保存提现交易信息
+     *
+     * @param payer
+     * @param payee
+     * @param orderNumber
+     * @param amount
+     * @param remarks
+     * @param createTime
+     * @param transactionReceipt
+     * @param status
+     */
+    public void saveWithDrawTransactionRecord(String payer, String payee, String orderNumber, long amount, String remarks,
+                                        String createTime, String transactionReceipt, int status) {
+        WithDrawTransactionRecord withDrawTransactionRecord = new WithDrawTransactionRecord();
+        withDrawTransactionRecord.setPayer(payer);
+        withDrawTransactionRecord.setPayee(payee);
+        withDrawTransactionRecord.setOrderNumber(orderNumber);
+        withDrawTransactionRecord.setAmount(amount);
+        withDrawTransactionRecord.setRemarks(remarks);
+        withDrawTransactionRecord.setCreateTime(createTime);
+        withDrawTransactionRecord.setTransactionReceipt(transactionReceipt);
+        withDrawTransactionRecord.setStatus(status);
+        withDrawTransactionRecordRepository.insert(withDrawTransactionRecord);
     }
 }
