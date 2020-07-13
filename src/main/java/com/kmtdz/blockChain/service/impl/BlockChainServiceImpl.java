@@ -383,7 +383,7 @@ public class BlockChainServiceImpl implements BlockChainService {
                 //保存交易信息到数据库
                 blockChainDao.saveTransactionRecord(payer, maskerUser.getAccountRemark(), orderNumber, amount, remarks, createTime,
                         transactionReceipt.toString(), 0);
-                return ResponseMessage.newErrorInstance("交易失败", payer, "");
+                return ResponseMessage.newErrorInstance("交易失败", payer, "", orderNumber);
             }
 
             //保存交易信息到数据库
@@ -391,10 +391,10 @@ public class BlockChainServiceImpl implements BlockChainService {
                     transactionReceipt.toString(), 1);
 
             log.info("交易 {} 成功", amount);
-            return ResponseMessage.newOkInstance("交易" + amount + "成功", payer, "");
+            return ResponseMessage.newOkInstance("交易" + amount + "成功", payer, "", orderNumber);
         } catch (Exception e) {
             log.info("交易 {} 异常：{}", amount, e);
-            return ResponseMessage.newErrorInstance("交易" + amount + "异常", e, payer, "");
+            return ResponseMessage.newErrorInstance("交易" + amount + "异常", e, payer, "", orderNumber);
         }
     }
 
@@ -445,13 +445,13 @@ public class BlockChainServiceImpl implements BlockChainService {
             blockChainDao.saveApproveRecord(maskerUser.getAccountRemark(), payee, amount, operate + "给" + payee + "授信",
                     createTime, 1, orderNumber);
 
-            return ResponseMessage.newOkInstance("授信额度" + amount + "成功", "", payee);
+            return ResponseMessage.newOkInstance("授信额度" + amount + "成功", "", payee, orderNumber);
         } catch (Exception e) {
             log.info("账户 {} 给账户 {} 授信额度 {} 失败", maskerUser.getAddress(), toUser.getAddress(), amount, e);
             //保存授信记录
             blockChainDao.saveApproveRecord(maskerUser.getAccountRemark(), payee, amount, operate + "给" + payee + "授信", createTime,
                     0, orderNumber);
-            return ResponseMessage.newErrorInstance("授信额度" + amount + "失败", e, "", payee);
+            return ResponseMessage.newErrorInstance("授信额度" + amount + "失败", e, "", payee, orderNumber);
         }
     }
 
@@ -571,7 +571,7 @@ public class BlockChainServiceImpl implements BlockChainService {
                 blockChainDao.saveApproveTransactionRecord(payer, payee, orderNumber, amount, remarks,
                         createTime, transactionReceipt.toString(), 0);
                 log.info("账户授信交易失败");
-                return ResponseMessage.newErrorInstance("账户授信交易失败", payer, payee);
+                return ResponseMessage.newErrorInstance("账户授信交易失败", payer, payee, orderNumber);
             }
 
             //保存授信额度支付记录
@@ -579,10 +579,10 @@ public class BlockChainServiceImpl implements BlockChainService {
                     createTime, transactionReceipt.toString(), 1);
 
             log.info("授信转账 {} 成功", amount);
-            return ResponseMessage.newOkInstance("授信转账" + amount + "成功", payer, payee);
+            return ResponseMessage.newOkInstance("授信转账" + amount + "成功", payer, payee, orderNumber);
         } catch (Exception e) {
             log.info("授信转账 {} 异常：{}", amount, e);
-            return ResponseMessage.newErrorInstance("授信转账" + amount + "异常", e, payer, payee);
+            return ResponseMessage.newErrorInstance("授信转账" + amount + "异常", e, payer, payee, orderNumber);
         }
     }
 
@@ -662,17 +662,17 @@ public class BlockChainServiceImpl implements BlockChainService {
                 blockChainDao.saveDistributionTransactionRecord(distributionUser.getAccountRemark(), payee, orderNumber,
                         amount, remarks, createTime, transactionReceipt.toString(), 0);
                 log.info("交易 {} 成功", amount);
-                return ResponseMessage.newErrorInstance("交易失败", "", payee);
+                return ResponseMessage.newErrorInstance("交易失败", "", payee, orderNumber);
             }
             //保存交易信息到数据库
             blockChainDao.saveDistributionTransactionRecord(distributionUser.getAccountRemark(), payee, orderNumber,
                     amount, remarks, createTime, transactionReceipt.toString(), 1);
             log.info("交易 {} 成功", amount);
-            return ResponseMessage.newOkInstance("交易成功", "", payee);
+            return ResponseMessage.newOkInstance("交易成功", "", payee, orderNumber);
         } catch (Exception e) {
             e.printStackTrace();
             log.info("交易 {} 异常 {}", amount, e);
-            return ResponseMessage.newErrorInstance("交易异常", e, "", payee);
+            return ResponseMessage.newErrorInstance("交易异常", e, "", payee, orderNumber);
         }
     }
 
@@ -752,18 +752,18 @@ public class BlockChainServiceImpl implements BlockChainService {
                 blockChainDao.saveWorkshopTransactionRecord(payer, workshopUser.getAccountRemark(), orderNumber,
                         amount, remarks, createTime, transactionReceipt.toString(), 0);
                 log.info("交易 {} 失败", amount);
-                return ResponseMessage.newErrorInstance("交易失败", payer, "");
+                return ResponseMessage.newErrorInstance("交易失败", payer, "", orderNumber);
             }
             //保存交易信息到数据库
             blockChainDao.saveWorkshopTransactionRecord(payer, workshopUser.getAccountRemark(), orderNumber,
                     amount, remarks, createTime, transactionReceipt.toString(), 1);
             log.info("交易 {} 成功", amount);
-            return ResponseMessage.newOkInstance("交易成功", payer, "");
+            return ResponseMessage.newOkInstance("交易成功", payer, "", orderNumber);
 
         } catch (Exception e) {
             e.printStackTrace();
             log.info("交易 {} 异常 {}", amount, e);
-            return ResponseMessage.newErrorInstance("交易异常", e, payer, "");
+            return ResponseMessage.newErrorInstance("交易异常", e, payer, "", orderNumber);
         }
     }
 
@@ -843,17 +843,17 @@ public class BlockChainServiceImpl implements BlockChainService {
                 blockChainDao.saveWxTransactionRecord(wxUser.getAccountRemark(), payee, orderNumber,
                         amount, remarks, createTime, transactionReceipt.toString(), 0);
                 log.info("交易 {} 成功", amount);
-                return ResponseMessage.newErrorInstance("交易失败", "", payee);
+                return ResponseMessage.newErrorInstance("交易失败", "", payee, orderNumber);
             }
             //保存交易信息到数据库
             blockChainDao.saveWxTransactionRecord(wxUser.getAccountRemark(), payee, orderNumber,
                     amount, remarks, createTime, transactionReceipt.toString(), 1);
             log.info("交易 {} 成功", amount);
-            return ResponseMessage.newOkInstance("交易成功", "", payee);
+            return ResponseMessage.newOkInstance("交易成功", "", payee, orderNumber);
         } catch (Exception e) {
             e.printStackTrace();
             log.info("交易 {} 异常 {}", amount, e);
-            return ResponseMessage.newErrorInstance("交易异常", e, "", payee);
+            return ResponseMessage.newErrorInstance("交易异常", e, "", payee, orderNumber);
         }
     }
 
@@ -932,19 +932,19 @@ public class BlockChainServiceImpl implements BlockChainService {
                 blockChainDao.saveWithDrawTransactionRecord(payer, "", orderNumber,
                         amount, remarks, createTime, transactionReceipt.toString(), 0);
                 log.info("交易 {} 失败", amount);
-                return ResponseMessage.newErrorInstance("交易失败", payer, "");
+                return ResponseMessage.newErrorInstance("交易失败", payer, "", orderNumber);
             }
             //保存交易信息到数据库
             blockChainDao.saveWithDrawTransactionRecord(payer, "", orderNumber,
                     amount, remarks, createTime, transactionReceipt.toString(), 1);
             log.info("交易 {} 成功", amount);
 
-            return ResponseMessage.newOkInstance("交易成功", payer, "");
+            return ResponseMessage.newOkInstance("交易成功", payer, "", orderNumber);
 
         } catch (Exception e) {
             e.printStackTrace();
             log.info("交易 {} 异常 {}", amount, e);
-            return ResponseMessage.newErrorInstance("交易异常", e, payer, "");
+            return ResponseMessage.newErrorInstance("交易异常", e, payer, "", orderNumber);
         }
     }
 
