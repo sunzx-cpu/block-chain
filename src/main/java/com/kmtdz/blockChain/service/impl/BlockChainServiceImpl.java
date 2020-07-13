@@ -668,7 +668,7 @@ public class BlockChainServiceImpl implements BlockChainService {
             blockChainDao.saveDistributionTransactionRecord(distributionUser.getAccountRemark(), payee, orderNumber,
                     amount, remarks, createTime, transactionReceipt.toString(), 1);
             log.info("交易 {} 成功", amount);
-            return ResponseMessage.newErrorInstance("交易成功", "", payee);
+            return ResponseMessage.newOkInstance("交易成功", "", payee);
         } catch (Exception e) {
             e.printStackTrace();
             log.info("交易 {} 异常 {}", amount, e);
@@ -758,7 +758,7 @@ public class BlockChainServiceImpl implements BlockChainService {
             blockChainDao.saveWorkshopTransactionRecord(payer, workshopUser.getAccountRemark(), orderNumber,
                     amount, remarks, createTime, transactionReceipt.toString(), 1);
             log.info("交易 {} 成功", amount);
-            return ResponseMessage.newErrorInstance("交易成功", payer, "");
+            return ResponseMessage.newOkInstance("交易成功", payer, "");
 
         } catch (Exception e) {
             e.printStackTrace();
@@ -848,7 +848,7 @@ public class BlockChainServiceImpl implements BlockChainService {
             blockChainDao.saveWxTransactionRecord(wxUser.getAccountRemark(), payee, orderNumber,
                     amount, remarks, createTime, transactionReceipt.toString(), 1);
             log.info("交易 {} 成功", amount);
-            return ResponseMessage.newErrorInstance("交易成功", "", payee);
+            return ResponseMessage.newOkInstance("交易成功", "", payee);
         } catch (Exception e) {
             e.printStackTrace();
             log.info("交易 {} 异常 {}", amount, e);
@@ -938,7 +938,7 @@ public class BlockChainServiceImpl implements BlockChainService {
                     amount, remarks, createTime, transactionReceipt.toString(), 1);
             log.info("交易 {} 成功", amount);
 
-            return ResponseMessage.newErrorInstance("交易成功", payer, "");
+            return ResponseMessage.newOkInstance("交易成功", payer, "");
 
         } catch (Exception e) {
             e.printStackTrace();
