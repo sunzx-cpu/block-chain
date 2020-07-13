@@ -16,12 +16,13 @@ public class ResponseMessage implements Serializable {
     private String msg;         // 自定义信息
     private String payer;       // 付款人id
     private String payee;       // 收款人id
+    private String orderNumber; // 订单号
 
-    public ResponseMessage() {
+    public ResponseMessage(boolean statusError, Object o, Object o1, String msg, String s, String s1) {
         super();
     }
 
-    public ResponseMessage(boolean status, Object data, Exception e, String msg, String payer, String payee) {
+    public ResponseMessage(boolean status, Object data, Exception e, String msg, String payer, String payee, String orderNumber) {
         super();
         this.status = status;
         this.data = data;
@@ -29,6 +30,7 @@ public class ResponseMessage implements Serializable {
         this.msg = msg;
         this.payer = payer;
         this.payee = payee;
+        this.orderNumber = orderNumber;
     }
 
     /**
@@ -107,6 +109,17 @@ public class ResponseMessage implements Serializable {
     }
 
     /**
+     * 成功的结果
+     *
+     * @param msg   返回信息
+     * @param payer 付款人id
+     * @return
+     */
+    public static ResponseMessage newOkInstance(String msg, String payer, String payee, String orderNumber) {
+        return new ResponseMessage(STATUS_OK, null, null, msg, payer, payee, orderNumber);
+    }
+
+    /**
      * 失败的结果
      *
      * @param msg 返回信息
@@ -171,5 +184,29 @@ public class ResponseMessage implements Serializable {
      */
     public static ResponseMessage newErrorInstance(String msg, String payer, String payee) {
         return new ResponseMessage(STATUS_ERROR, null, null, msg, payer, payee);
+    }
+
+    /**
+     * 失败的结果
+     *
+     * @param msg   返回信息
+     * @param payer 付款人id
+     * @param payee 收款人id
+     * @return
+     */
+    public static ResponseMessage newErrorInstance(String msg, String payer, String payee, String orderNumber) {
+        return new ResponseMessage(STATUS_ERROR, null, null, msg, payer, payee, orderNumber);
+    }
+
+    /**
+     * 失败的结果
+     *
+     * @param msg   返回信息
+     * @param payer 付款人id
+     * @param payee 收款人id
+     * @return
+     */
+    public static ResponseMessage newErrorInstance(String msg, Exception e, String payer, String payee, String orderNumber) {
+        return new ResponseMessage(STATUS_ERROR, null, e, msg, payer, payee, orderNumber);
     }
 }
