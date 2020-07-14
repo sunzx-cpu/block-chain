@@ -172,4 +172,21 @@ public interface BlockChainService {
      */
     public ResponseMessage withDrawTransaction(long amount, String payer, String orderNumber, String remarks, String createTime);
 
+    /**
+     * 公共交易
+     *
+     * @param amount      交易金额
+     * @param payer       付款人
+     * @param payee       收款人
+     * @param sysPayer    系统付款人
+     * @param sysPayee    系统收款人
+     * @param orderNumber 订单号
+     * @param remarks     备注
+     * @param createTime  交易时间
+     * @param type        调用类型(1->用户与用户交易，2->用户与系统账户交易，3->系统账户与系统账户交易，4->系统账户与用户交易)
+     * @return
+     * @Auther sunzx
+     */
+    public ResponseMessage commonTransfer(long amount, String payer, String payee, String sysPayer, String sysPayee, String orderNumber, String remarks, String createTime, int type);
+
 }
