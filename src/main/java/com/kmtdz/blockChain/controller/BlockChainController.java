@@ -98,6 +98,7 @@ public class BlockChainController {
 
     /**
      * ETH转账（区块链以太币，用来支付手续费和运算服务费的媒介）
+     *
      * @param transactionAmount
      * @param payer
      * @param orderNumber
@@ -186,12 +187,33 @@ public class BlockChainController {
      */
     @PostMapping("/withDrawTransaction")
     public ResponseMessage withDrawTransaction(long amount, String payer, String orderNumber, String remarks,
-                                                 String createTime) {
+                                               String createTime) {
         return blockChainService.withDrawTransaction(amount, payer, orderNumber, remarks, createTime);
     }
 
     /**
+     * 公共交易
+     *
+     * @param amount      交易金额
+     * @param payer       付款人
+     * @param payee       收款人
+     * @param sysPayer    系统付款人
+     * @param sysPayee    系统收款人
+     * @param orderNumber 订单号
+     * @param remarks     备注
+     * @param createTime  交易时间
+     * @param type        调用类型(1->用户与用户交易，2->用户与系统账户交易，3->系统账户与系统账户交易，4->系统账户与用户交易)
+     * @return
+     * @Auther sunzx
+     */
+    @PostMapping("/commonTransfer")
+    public ResponseMessage commonTransfer(long amount, String payer, String payee, String sysPayer, String sysPayee, String orderNumber, String remarks, String createTime, int type) {
+        return blockChainService.commonTransfer(amount, payer, payee, sysPayer, sysPayee, orderNumber, remarks, createTime, type);
+    }
+
+    /**
      * 消息队列测试
+     *
      * @return
      */
     @GetMapping("/sendDirectMessage")
@@ -199,10 +221,10 @@ public class BlockChainController {
         String messageId = String.valueOf(UUID.randomUUID());
         String messageData = "test message, hello!";
         String createTime = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
-        Map<String,Object> map=new HashMap<>();
-        map.put("messageId",messageId);
-        map.put("messageData",messageData);
-        map.put("createTime",createTime);
+        Map<String, Object> map = new HashMap<>();
+        map.put("messageId", messageId);
+        map.put("messageData", messageData);
+        map.put("createTime", createTime);
         //将消息携带绑定键值：TestDirectRouting 发送到交换机TestDirectExchange
         rabbitTemplate.convertAndSend("blockChainExchangeCall", "blockChainKeyResult", map);
         return "ok";
